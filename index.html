@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FDO Immobilier et BTP SARL – Le portail de l'immobilier au Cameroun</title>
+<meta name="description" content="FDO Immobilier et BTP SARL : vente, location, gestion locative, terrains et construction au Cameroun. Le portail de l'immobilier au Cameroun.">
+<meta property="og:title" content="FDO Immobilier et BTP SARL">
+<meta property="og:description" content="Le portail de l'immobilier au Cameroun : biens à vendre et à louer, terrains, construction.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* ====== COULEURS : modifier ici si besoin ====== */
+  :root{
+    --bleu:#0B3C7D;
+    --bleu-fonce:#072A57;
+    --ciel:#4FB3E8;
+    --ciel-clair:#E8F5FD;
+    --vert:#2EAF5E;
+    --texte:#1C2733;
+    --gris:#6B7785;
+    --bord:#E2E8F0;
+    --blanc:#ffffff;
+    --rayon:14px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:'Poppins',system-ui,sans-serif;color:var(--texte);background:var(--blanc);line-height:1.6}
+  img{max-width:100%;display:block}
+  a{color:inherit;text-decoration:none}
+  .conteneur{width:min(1150px,92%);margin:auto}
+  section{padding:70px 0}
+  h2{font-size:clamp(1.5rem,3vw,2.1rem);color:var(--bleu);margin-bottom:8px}
+  .sous-titre{color:var(--gris);margin-bottom:36px;max-width:620px}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:12px 22px;border-radius:40px;font-weight:600;border:none;cursor:pointer;font-family:inherit;font-size:.95rem;transition:.2s}
+  .btn-vert{background:var(--vert);color:#fff}
+  .btn-vert:hover{filter:brightness(1.08)}
+  .btn-blanc{background:#fff;color:var(--bleu)}
+  .btn-contour{background:transparent;color:var(--bleu);border:2px solid var(--bleu)}
+
+  /* En-tête */
+  header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-bottom:1px solid var(--bord)}
+  .nav{display:flex;align-items:center;justify-content:space-between;height:70px}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--bleu);line-height:1.1}
+  .logo img{height:46px;width:auto}
+  .logo small{display:block;font-weight:500;font-size:.72rem;color:var(--vert)}
+  .liens{display:flex;gap:26px;align-items:center;font-weight:500;font-size:.95rem}
+  .liens a:hover{color:var(--ciel)}
+  .burger{display:none;background:none;border:none;font-size:1.8rem;color:var(--bleu);cursor:pointer}
+  @media(max-width:860px){
+    .burger{display:block}
+    .liens{position:absolute;top:70px;left:0;right:0;background:#fff;flex-direction:column;padding:20px;gap:18px;border-bottom:1px solid var(--bord);display:none}
+    .liens.ouvert{display:flex}
+  }
+
+  /* Bandeau d'accueil */
+  .hero{background:linear-gradient(135deg,var(--bleu-fonce) 0%,var(--bleu) 55%,var(--ciel) 120%);color:#fff;padding:90px 0 110px;position:relative;overflow:hidden}
+  .hero::after{content:"";position:absolute;right:-120px;bottom:-160px;width:480px;height:480px;border-radius:50%;background:rgba(79,179,232,.18)}
+  .hero h1{font-size:clamp(1.9rem,5vw,3.2rem);line-height:1.15;max-width:700px}
+  .hero h1 span{color:#9BE0B4}
+  .hero p{margin:18px 0 30px;max-width:560px;opacity:.92;font-size:1.05rem}
+  .hero-actions{display:flex;flex-wrap:wrap;gap:12px}
+  .recherche{position:relative;z-index:2;margin-top:-50px;background:#fff;border-radius:var(--rayon);box-shadow:0 12px 40px rgba(11,60,125,.15);padding:20px;display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .recherche label{font-size:.75rem;font-weight:600;color:var(--gris);display:block;margin-bottom:4px}
+  .recherche select,.recherche input{width:100%;padding:11px 12px;border:1px solid var(--bord);border-radius:10px;font-family:inherit;font-size:.92rem;background:#fff}
+  .recherche .btn{height:44px;align-self:end;justify-content:center}
+  @media(max-width:860px){.recherche{grid-template-columns:1fr 1fr}}
+  @media(max-width:480px){.recherche{grid-template-columns:1fr}}
+
+  /* Biens */
+  .grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:24px}
+  .carte{border:1px solid var(--bord);border-radius:var(--rayon);overflow:hidden;background:#fff;cursor:pointer;transition:.2s;display:flex;flex-direction:column}
+  .carte:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(11,60,125,.12)}
+  .carte-img{aspect-ratio:4/3;background:linear-gradient(135deg,var(--ciel-clair),#cfe9f8);position:relative;display:flex;align-items:center;justify-content:center;color:var(--ciel);font-size:2.6rem}
+  .carte-img img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+  .badge{position:absolute;top:12px;left:12px;background:var(--vert);color:#fff;font-size:.72rem;font-weight:600;padding:4px 10px;border-radius:20px;z-index:1;text-transform:uppercase}
+  .badge.location{background:var(--ciel)}
+  .badge-exemple{position:absolute;top:12px;right:12px;background:#F59E0B;color:#fff;font-size:.68rem;font-weight:600;padding:3px 8px;border-radius:20px;z-index:1}
+  .carte-corps{padding:16px 18px 20px;flex:1;display:flex;flex-direction:column}
+  .prix{color:var(--bleu);font-weight:700;font-size:1.15rem}
+  .carte h3{font-size:1rem;margin:4px 0 6px}
+  .lieu{color:var(--gris);font-size:.88rem}
+  .ref{margin-top:auto;padding-top:10px;font-size:.75rem;color:var(--gris)}
+  .vide{text-align:center;padding:40px 20px;border:2px dashed var(--bord);border-radius:var(--rayon);color:var(--gris)}
+  .vide .btn{margin-top:16px}
+
+  /* Services */
+  .fond-ciel{background:var(--ciel-clair)}
+  .services{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:20px}
+  .service{background:#fff;border-radius:var(--rayon);padding:26px;border-top:4px solid var(--ciel)}
+  .service:nth-child(even){border-top-color:var(--vert)}
+  .service .ico{font-size:2rem;margin-bottom:10px}
+  .service h3{color:var(--bleu);font-size:1.05rem;margin-bottom:6px}
+  .service p{color:var(--gris);font-size:.92rem}
+
+  /* Réalisations */
+  .realisations{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px}
+  .projet{border-radius:var(--rayon);overflow:hidden;background:var(--bleu);color:#fff;display:flex;flex-direction:column}
+  .projet-visuel{aspect-ratio:16/9;background:linear-gradient(135deg,var(--vert),var(--ciel));display:flex;align-items:center;justify-content:center;font-size:3rem;position:relative}
+  .projet-visuel img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .projet-corps{padding:22px}
+  .projet-corps h3{margin-bottom:6px}
+  .projet-corps p{opacity:.85;font-size:.92rem}
+  .projet.cta{background:#fff;color:var(--texte);border:2px dashed var(--ciel);justify-content:center;align-items:flex-start;padding:30px}
+  .projet.cta h3{color:var(--bleu);margin-bottom:8px}
+  .projet.cta p{color:var(--gris);margin-bottom:16px}
+
+  /* Contact */
+  .contact{display:grid;grid-template-columns:1fr 1fr;gap:40px}
+  @media(max-width:860px){.contact{grid-template-columns:1fr}}
+  .infos li{list-style:none;display:flex;gap:14px;align-items:flex-start;margin-bottom:18px}
+  .infos .ico{width:44px;height:44px;border-radius:12px;background:var(--ciel-clair);display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0}
+  .infos strong{display:block;color:var(--bleu)}
+  .infos a:hover{color:var(--vert)}
+  form{background:var(--ciel-clair);padding:28px;border-radius:var(--rayon);display:grid;gap:14px}
+  form input,form select,form textarea{width:100%;padding:12px;border:1px solid var(--bord);border-radius:10px;font-family:inherit;font-size:.95rem;background:#fff}
+  form textarea{min-height:110px;resize:vertical}
+  form small{color:var(--gris);font-size:.8rem}
+
+  footer{background:var(--bleu-fonce);color:#cfe0f5;padding:40px 0 24px;font-size:.9rem}
+  .pied{display:flex;flex-wrap:wrap;justify-content:space-between;gap:20px;margin-bottom:24px}
+  footer strong{color:#fff}
+  .copyright{border-top:1px solid rgba(255,255,255,.12);padding-top:18px;font-size:.8rem;opacity:.7}
+
+  /* Bouton WhatsApp flottant */
+  .wa-flottant{position:fixed;right:18px;bottom:18px;width:58px;height:58px;border-radius:50%;background:#25D366;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 24px rgba(0,0,0,.25);z-index:60}
+  .wa-flottant svg{width:32px;height:32px;fill:#fff}
+
+  /* Fenêtre détail */
+  .modale{position:fixed;inset:0;background:rgba(7,42,87,.6);display:none;align-items:center;justify-content:center;z-index:100;padding:16px}
+  .modale.ouverte{display:flex}
+  .modale-boite{background:#fff;border-radius:var(--rayon);max-width:720px;width:100%;max-height:92vh;overflow:auto;position:relative}
+  .fermer{position:absolute;top:10px;right:12px;background:#fff;border:none;width:38px;height:38px;border-radius:50%;font-size:1.4rem;cursor:pointer;z-index:2;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+  .galerie{aspect-ratio:16/10;background:var(--ciel-clair);position:relative;display:flex;align-items:center;justify-content:center;font-size:3rem;color:var(--ciel)}
+  .galerie img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+  .miniatures{display:flex;gap:8px;padding:10px 20px 0;overflow-x:auto}
+  .miniatures img{width:70px;height:52px;object-fit:cover;border-radius:6px;cursor:pointer;opacity:.7}
+  .miniatures img.actif{opacity:1;outline:2px solid var(--ciel)}
+  .modale-corps{padding:20px 24px 26px}
+  .caracs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+  .caracs span{background:var(--ciel-clair);color:var(--bleu);padding:5px 12px;border-radius:20px;font-size:.82rem;font-weight:500}
+  .modale-corps p.desc{color:var(--gris);margin-bottom:20px;white-space:pre-line}
+</style>
+</head>
+<body>
+
+<!-- ================= EN-TÊTE ================= -->
+<header>
+  <div class="conteneur nav">
+    <a href="#accueil" class="logo">
+      <!-- Mets ton logo dans le même dossier sous le nom logo.png -->
+      <img src="logo.png" alt="Logo FDO" onerror="this.style.display='none'">
+      <div>FDO Immobilier &amp; BTP<small>SARL · Cameroun</small></div>
+    </a>
+    <button class="burger" aria-label="Menu" onclick="document.querySelector('.liens').classList.toggle('ouvert')">☰</button>
+    <nav class="liens" onclick="this.classList.remove('ouvert')">
+      <a href="#biens">Nos biens</a>
+      <a href="#services">Services &amp; BTP</a>
+      <a href="#realisations">Réalisations</a>
+      <a href="#contact">Contact</a>
+      <a class="btn btn-vert" id="lien-wa-nav" target="_blank" rel="noopener">WhatsApp</a>
+    </nav>
+  </div>
+</header>
+
+<!-- ================= ACCUEIL ================= -->
+<section class="hero" id="accueil">
+  <div class="conteneur">
+    <h1>Le portail de <span>l'immobilier</span> au Cameroun</h1>
+    <p>Achat, vente, location, terrains et construction : FDO Immobilier et BTP vous accompagne de la recherche jusqu'aux clés.</p>
+    <div class="hero-actions">
+      <a href="#biens" class="btn btn-blanc">Voir les biens</a>
+      <a class="btn btn-vert" id="lien-wa-hero" target="_blank" rel="noopener">Nous écrire sur WhatsApp</a>
+    </div>
+  </div>
+</section>
+
+<div class="conteneur">
+  <div class="recherche">
+    <div>
+      <label for="f-transaction">Je cherche à</label>
+      <select id="f-transaction">
+        <option value="">Acheter ou louer</option>
+        <option value="vente">Acheter</option>
+        <option value="location">Louer</option>
+      </select>
+    </div>
+    <div>
+      <label for="f-type">Type de bien</label>
+      <select id="f-type"><option value="">Tous les types</option></select>
+    </div>
+    <div>
+      <label for="f-ville">Ville ou quartier</label>
+      <input id="f-ville" type="text" placeholder="ex. Yaoundé, Bastos…">
+    </div>
+    <button class="btn btn-vert" onclick="afficherBiens();document.getElementById('biens').scrollIntoView()">Rechercher</button>
+  </div>
+</div>
+
+<!-- ================= BIENS ================= -->
+<section id="biens">
+  <div class="conteneur">
+    <h2>Nos biens disponibles</h2>
+    <p class="sous-titre">Maisons, appartements, terrains et locaux commerciaux, mis à jour directement depuis notre agence.</p>
+    <div class="grille" id="grille-biens"></div>
+  </div>
+</section>
+
+<!-- ================= SERVICES ================= -->
+<section id="services" class="fond-ciel">
+  <div class="conteneur">
+    <h2>Services &amp; BTP</h2>
+    <p class="sous-titre">Un seul interlocuteur pour tous vos projets immobiliers et de construction.</p>
+    <div class="services">
+      <div class="service"><div class="ico">🏠</div><h3>Vente de biens</h3><p>Maisons, villas, appartements : nous trouvons l'acheteur ou le bien qui vous correspond.</p></div>
+      <div class="service"><div class="ico">🔑</div><h3>Location</h3><p>Logements et locaux commerciaux, avec visites organisées et contrats en règle.</p></div>
+      <div class="service"><div class="ico">📊</div><h3>Gestion locative</h3><p>Encaissement des loyers, suivi des impayés et rapports réguliers pour les propriétaires.</p></div>
+      <div class="service"><div class="ico">🌍</div><h3>Terrains &amp; lotissements</h3><p>Terrains sécurisés et accompagnement dans les démarches foncières.</p></div>
+      <div class="service"><div class="ico">🏗️</div><h3>Construction (BTP)</h3><p>Étude, construction et suivi de chantier pour vos maisons, villas et immeubles.</p></div>
+      <div class="service"><div class="ico">🤝</div><h3>Conseil &amp; accompagnement</h3><p>Estimation, conseil en investissement et accompagnement administratif.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= RÉALISATIONS ================= -->
+<section id="realisations">
+  <div class="conteneur">
+    <h2>Nos réalisations</h2>
+    <p class="sous-titre">Quelques projets menés par FDO Immobilier et BTP.</p>
+    <div class="realisations">
+      <div class="projet">
+        <!-- Pour mettre une photo : <img src="nsimalen.jpg" alt=""> dans la div ci-dessous -->
+        <div class="projet-visuel">🗺️</div>
+        <div class="projet-corps">
+          <h3>Lotissement de 5 hectares – Nsimalen</h3>
+          <p>Aménagement et commercialisation d'un lotissement de 5 hectares à Nsimalen.</p>
+        </div>
+      </div>
+      <!-- Pour ajouter un projet, copie le bloc <div class="projet">…</div> ci-dessus -->
+      <div class="projet cta">
+        <h3>Votre projet sera le prochain</h3>
+        <p>Construction, lotissement ou investissement locatif : parlons-en.</p>
+        <a class="btn btn-vert lien-wa" target="_blank" rel="noopener">Discuter de mon projet</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CONTACT ================= -->
+<section id="contact" class="fond-ciel">
+  <div class="conteneur contact">
+    <div>
+      <h2>Contactez-nous</h2>
+      <p class="sous-titre">Réponse rapide sur WhatsApp, du lundi au samedi.</p>
+      <ul class="infos">
+        <li><div class="ico">💬</div><div><strong>WhatsApp</strong><a class="lien-wa" target="_blank" rel="noopener">+237 695 14 51 69</a></div></li>
+        <li><div class="ico">📞</div><div><strong>Téléphone</strong><a href="tel:+237683959727">+237 683 95 97 27</a></div></li>
+        <li><div class="ico">✉️</div><div><strong>Email</strong><a href="mailto:fdocontactus@gmail.com">fdocontactus@gmail.com</a></div></li>
+        <li><div class="ico">📍</div><div><strong>Adresse</strong>Yaoundé, Cameroun</div></li>
+      </ul>
+    </div>
+    <form onsubmit="envoyerFormulaire(event)">
+      <input id="c-nom" required placeholder="Votre nom">
+      <input id="c-tel" required placeholder="Votre téléphone">
+      <select id="c-objet">
+        <option>Je cherche à acheter</option>
+        <option>Je cherche à louer</option>
+        <option>Je veux vendre ou faire louer mon bien</option>
+        <option>Gestion locative</option>
+        <option>Terrain / lotissement</option>
+        <option>Projet de construction (BTP)</option>
+        <option>Autre demande</option>
+      </select>
+      <textarea id="c-message" placeholder="Votre message"></textarea>
+      <button class="btn btn-vert" type="submit">Envoyer via WhatsApp</button>
+      <small>Le message s'ouvre dans WhatsApp, prêt à être envoyé.</small>
+    </form>
+  </div>
+</section>
+
+<footer>
+  <div class="conteneur">
+    <div class="pied">
+      <div><strong>FDO Immobilier et BTP SARL</strong><br>Le portail de l'immobilier au Cameroun</div>
+      <div>WhatsApp : +237 695 14 51 69<br>Tél : +237 683 95 97 27<br>fdocontactus@gmail.com</div>
+    </div>
+    <div class="copyright">© <span id="annee"></span> FDO Immobilier et BTP SARL. Tous droits réservés.</div>
+  </div>
+</footer>
+
+<a class="wa-flottant lien-wa" target="_blank" rel="noopener" aria-label="WhatsApp">
+  <svg viewBox="0 0 32 32"><path d="M16 3C9 3 3.3 8.7 3.3 15.7c0 2.5.7 4.9 2 7L3.2 29l6.5-2.1c2 1.1 4.2 1.7 6.4 1.7 7 0 12.7-5.7 12.7-12.7S23 3 16 3zm0 23.2c-2 0-4-.6-5.7-1.6l-.4-.2-3.9 1.2 1.3-3.8-.3-.4c-1.2-1.8-1.8-3.8-1.8-5.9C5.2 9.8 10 5 16 5s10.8 4.8 10.8 10.7S22 26.2 16 26.2zm5.9-8c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.2-.2.2-.4.2-.7.1-.3-.2-1.4-.5-2.6-1.6-1-.9-1.6-1.9-1.8-2.2-.2-.3 0-.5.1-.7l.5-.6c.2-.2.2-.3.3-.6.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.1-1.2 2.8s1.2 3.2 1.4 3.5c.2.2 2.4 3.6 5.7 5 .8.3 1.4.5 1.9.7.8.2 1.5.2 2.1.1.6-.1 1.9-.8 2.2-1.5.3-.7.3-1.4.2-1.5-.1-.2-.3-.3-.6-.4z"/></svg>
+</a>
+
+<!-- ================= FENÊTRE DÉTAIL D'UN BIEN ================= -->
+<div class="modale" id="modale" onclick="if(event.target===this)fermerModale()">
+  <div class="modale-boite">
+    <button class="fermer" onclick="fermerModale()" aria-label="Fermer">×</button>
+    <div class="galerie" id="m-galerie">🏠</div>
+    <div class="miniatures" id="m-miniatures"></div>
+    <div class="modale-corps">
+      <div class="prix" id="m-prix"></div>
+      <h3 id="m-titre"></h3>
+      <div class="lieu" id="m-lieu"></div>
+      <div class="caracs" id="m-caracs"></div>
+      <p class="desc" id="m-desc"></p>
+      <a class="btn btn-vert" id="m-wa" target="_blank" rel="noopener">Je suis intéressé(e) – WhatsApp</a>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =====================================================================
+   RÉGLAGES : colle ici l'URL et la clé "anon public" de ton projet
+   Supabase (Project Settings → API). Ce sont les mêmes que dans
+   l'application. NE METS JAMAIS la clé "service_role" ici.
+   ===================================================================== */
+const SUPABASE_URL = "https://tovnjvgtzzpyhxztiixt.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_vDtH7rWcRaV-9jlqOzDdDA_3c1K1K0i"; // clé publique (publishable)
+const BUCKET_PHOTOS = "property-media"; // bucket public des photos
+const WHATSAPP = "237695145169";
+
+/* ===================================================================== */
+const EXEMPLES = [
+  {reference:"EX-001",titre:"Villa 4 chambres avec jardin",type_bien:"Villa",transaction:"vente",prix:85000000,ville:"Yaoundé",quartier:"Exemple",chambres:4,surface:350,description:"Annonce d'exemple affichée tant que la vitrine n'est pas reliée à l'application.",photos:[]},
+  {reference:"EX-002",titre:"Appartement 2 chambres meublé",type_bien:"Appartement",transaction:"location",prix:250000,ville:"Yaoundé",quartier:"Exemple",chambres:2,surface:90,description:"Annonce d'exemple.",photos:[]},
+  {reference:"EX-003",titre:"Terrain titré 500 m²",type_bien:"Terrain",transaction:"vente",prix:12500000,ville:"Nsimalen",quartier:"Exemple",surface:500,description:"Annonce d'exemple.",photos:[]}
+];
+let BIENS = [];
+let MODE_EXEMPLE = false;
+
+const waLien = (texte) => `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(texte||"Bonjour FDO Immobilier, j'aimerais avoir des informations.")}`;
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fcfa = (n) => n ? Number(n).toLocaleString("fr-FR").replace(/ /g," ") + " FCFA" : "Prix sur demande";
+const icone = (t) => ({terrain:"🌍",villa:"🏡",maison:"🏠",appartement:"🏢",studio:"🚪",bureau:"🏬",magasin:"🏬",local:"🏬"})[(t||"").toLowerCase()] || "🏠";
+const photosDe = (b) => Array.isArray(b.photos) ? b.photos.filter(Boolean) : (b.photos ? String(b.photos).split(",").map(s=>s.trim()).filter(Boolean) : (b.photo_url ? [b.photo_url] : []));
+
+const CATEGORIES = {appartement:"Appartement",villa:"Villa",maison:"Maison",terrain:"Terrain",studio:"Studio",bureau:"Bureau",commerce:"Local commercial",immeuble:"Immeuble"};
+const urlPhoto = (p) => !p ? "" : /^https?:\/\//.test(p) ? p :
+  `${SUPABASE_URL}/storage/v1/object/public/${BUCKET_PHOTOS}/${String(p).replace(/^\/+/,"").replace(new RegExp("^" + BUCKET_PHOTOS + "/"),"")}`;
+
+async function lire(chemin){
+  const r = await fetch(`${SUPABASE_URL}/rest/v1/${chemin}`,{
+    headers: SUPABASE_ANON_KEY.startsWith("sb_")
+      ? {apikey:SUPABASE_ANON_KEY}
+      : {apikey:SUPABASE_ANON_KEY, Authorization:`Bearer ${SUPABASE_ANON_KEY}`}
+  });
+  if(!r.ok) throw new Error(await r.text());
+  return r.json();
+}
+
+async function chargerBiens(){
+  if(!SUPABASE_URL || !SUPABASE_ANON_KEY){ BIENS = EXEMPLES; MODE_EXEMPLE = true; return; }
+  try{
+    const [props, medias] = await Promise.all([
+      lire("public_properties?select=*&order=featured.desc.nullslast,published_at.desc.nullslast"),
+      lire("public_property_media?select=property_id,kind,storage_path,sort_order&kind=eq.photo&order=sort_order.asc.nullslast")
+        .catch(e => { console.error("Photos indisponibles :", e); return []; })
+    ]);
+    const photosPar = {};
+    medias.forEach(m => (photosPar[m.property_id] ||= []).push(urlPhoto(m.storage_path)));
+    BIENS = props
+      .filter(p => p.available !== false)
+      .map(p => ({
+        reference: p.ref,
+        titre: p.title,
+        type_bien: CATEGORIES[p.category] || p.category,
+        transaction: p.transaction,
+        prix_vente: p.sale_price,
+        prix_location: p.rent_price,
+        ville: p.city,
+        quartier: p.neighborhood,
+        chambres: p.bedrooms,
+        sdb: p.bathrooms,
+        surface: p.area_m2,
+        equipements: Array.isArray(p.amenities) ? p.amenities : [],
+        badge: p.badge,
+        vedette: p.featured,
+        description: p.description,
+        photos: photosPar[p.id] || []
+      }));
+  }catch(e){ console.error("Chargement des biens impossible :", e); BIENS = []; }
+}
+
+/* Prix selon vente / location / vente_location */
+function prixTexte(b){
+  const v = b.prix_vente ?? (b.transaction!=="location" ? b.prix : null);
+  const l = b.prix_location ?? (b.transaction==="location" ? b.prix : null);
+  if(b.transaction==="location") return l ? `${fcfa(l)} / mois` : "Prix sur demande";
+  if(b.transaction==="vente_location"){
+    const parts = [v?fcfa(v):"", l?`${fcfa(l)} / mois`:""].filter(Boolean);
+    return parts.length ? parts.join(" · ") : "Prix sur demande";
+  }
+  return fcfa(v);
+}
+const libelleTransaction = (t) => t==="location" ? "À louer" : t==="vente_location" ? "Vente ou location" : "À vendre";
+
+function remplirTypes(){
+  const types = [...new Set(BIENS.map(b=>b.type_bien).filter(Boolean))].sort();
+  const sel = document.getElementById("f-type");
+  types.forEach(t => sel.insertAdjacentHTML("beforeend", `<option>${esc(t)}</option>`));
+}
+
+function afficherBiens(){
+  const tr = document.getElementById("f-transaction").value;
+  const ty = document.getElementById("f-type").value;
+  const vi = document.getElementById("f-ville").value.trim().toLowerCase();
+  const liste = BIENS.filter(b =>
+    (!tr || b.transaction===tr || b.transaction==="vente_location") &&
+    (!ty || b.type_bien===ty) &&
+    (!vi || `${b.ville} ${b.quartier}`.toLowerCase().includes(vi))
+  );
+  const g = document.getElementById("grille-biens");
+  if(!liste.length){
+    g.innerHTML = `<div class="vide" style="grid-column:1/-1"><p>${BIENS.length ? "Aucun bien ne correspond à votre recherche pour le moment." : "Nos annonces arrivent bientôt."}<br>Dites-nous ce que vous cherchez, nous avons peut-être le bien idéal hors ligne.</p><a class="btn btn-vert" target="_blank" rel="noopener" href="${waLien("Bonjour, je cherche un bien : ")}">Décrire ma recherche sur WhatsApp</a></div>`;
+    return;
+  }
+  g.innerHTML = liste.map((b,i) => {
+    const p = photosDe(b)[0];
+    const loc = b.transaction==="location";
+    return `<article class="carte" onclick="ouvrirModale(${BIENS.indexOf(b)})">
+      <div class="carte-img">${icone(b.type_bien)}
+        ${p?`<img src="${esc(p)}" alt="" loading="lazy" onerror="this.remove()">`:""}
+        <span class="badge ${loc?"location":""}">${libelleTransaction(b.transaction)}</span>
+        ${MODE_EXEMPLE?'<span class="badge-exemple">EXEMPLE</span>':(b.badge?`<span class="badge-exemple">${esc(b.badge)}</span>`:"")}
+      </div>
+      <div class="carte-corps">
+        <div class="prix">${esc(prixTexte(b))}</div>
+        <h3>${esc(b.titre||b.type_bien)}</h3>
+        <div class="lieu">📍 ${esc([b.quartier,b.ville].filter(Boolean).join(", "))}</div>
+        <div class="ref">Réf. ${esc(b.reference||"")}</div>
+      </div></article>`;
+  }).join("");
+}
+
+function ouvrirModale(i){
+  const b = BIENS[i]; const photos = photosDe(b);
+  const gal = document.getElementById("m-galerie");
+  const montrer = (src) => { gal.innerHTML = icone(b.type_bien) + (src?`<img src="${esc(src)}" alt="" onerror="this.remove()">`:""); };
+  montrer(photos[0]);
+  document.getElementById("m-miniatures").innerHTML = photos.length>1 ? photos.map((p,k)=>`<img src="${esc(p)}" class="${k?"":"actif"}" data-k="${k}">`).join("") : "";
+  document.querySelectorAll("#m-miniatures img").forEach(im => im.onclick = () => {
+    montrer(photos[im.dataset.k]);
+    document.querySelectorAll("#m-miniatures img").forEach(x=>x.classList.remove("actif")); im.classList.add("actif");
+  });
+  document.getElementById("m-prix").textContent = prixTexte(b);
+  document.getElementById("m-titre").textContent = b.titre || b.type_bien || "";
+  document.getElementById("m-lieu").textContent = "📍 " + [b.quartier,b.ville].filter(Boolean).join(", ");
+  const c = [libelleTransaction(b.transaction), b.type_bien, b.chambres?`${b.chambres} chambre(s)`:"", b.sdb?`${b.sdb} salle(s) de bain`:"", b.surface?`${b.surface} m²`:"", ...(b.equipements||[]), b.reference?`Réf. ${b.reference}`:""].filter(Boolean);
+  document.getElementById("m-caracs").innerHTML = c.map(x=>`<span>${esc(x)}</span>`).join("");
+  document.getElementById("m-desc").textContent = b.description || "";
+  document.getElementById("m-wa").href = waLien(`Bonjour FDO Immobilier, je suis intéressé(e) par le bien réf. ${b.reference||""} (${b.titre||b.type_bien||""}). Est-il toujours disponible ?`);
+  document.getElementById("modale").classList.add("ouverte");
+}
+function fermerModale(){ document.getElementById("modale").classList.remove("ouverte"); }
+document.addEventListener("keydown", e => { if(e.key==="Escape") fermerModale(); });
+
+function envoyerFormulaire(e){
+  e.preventDefault();
+  const v = id => document.getElementById(id).value.trim();
+  const txt = `Bonjour FDO Immobilier,\nNom : ${v("c-nom")}\nTéléphone : ${v("c-tel")}\nObjet : ${v("c-objet")}\n\n${v("c-message")}`;
+  window.open(waLien(txt), "_blank");
+}
+
+document.getElementById("annee").textContent = new Date().getFullYear();
+["lien-wa-nav","lien-wa-hero"].forEach(id => document.getElementById(id).href = waLien());
+document.querySelectorAll(".lien-wa").forEach(a => a.href = waLien());
+
+chargerBiens().then(() => { remplirTypes(); afficherBiens(); });
+</script>
+</body>
+</html>
