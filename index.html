@@ -195,7 +195,9 @@
 
 <style>
   /* ====== RECHERCHE ====== */
-  .recherche{position:relative;z-index:5;margin-top:-64px;background:#fff;border-radius:22px;box-shadow:var(--ombre);padding:22px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:14px;align-items:end;border:1px solid var(--bord)}
+  .recherche{position:relative;z-index:5;margin-top:-64px;background:#fff;border-radius:22px;box-shadow:var(--ombre);padding:22px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-items:end;border:1px solid var(--bord)}
+  .recherche .btn{grid-column:span 2;min-height:52px}
+  .recherche select:disabled{background:var(--pierre);color:var(--gris)}
   .recherche label{font:700 12.5px var(--titre);color:var(--gris);display:block;margin-bottom:6px}
   .recherche select,.recherche input,.formulaire input,.formulaire select,.formulaire textarea{width:100%;min-height:52px;padding:12px 14px;border:1.5px solid var(--bord);border-radius:14px;font-size:16px;background:#fff;transition:border-color .2s}
   .recherche select:focus,.recherche input:focus,.formulaire :is(input,select,textarea):focus{border-color:var(--vert);outline:none}
@@ -207,7 +209,10 @@
     <div><label for="f-transaction">Je cherche à</label>
       <select id="f-transaction"><option value="">Acheter ou louer</option><option value="vente">Acheter</option><option value="location">Louer</option></select></div>
     <div><label for="f-type">Type de bien</label><select id="f-type"><option value="">Tous les types</option></select></div>
-    <div><label for="f-ville">Ville ou quartier</label><input id="f-ville" type="text" placeholder="Yaoundé, Bastos…"></div>
+    <div><label for="f-ville">Ville</label><select id="f-ville"><option value="">Toutes les villes</option></select></div>
+    <div><label for="f-quartier">Quartier</label><select id="f-quartier" disabled><option value="">Tous les quartiers</option></select></div>
+    <div><label for="f-min">Budget minimum</label><select id="f-min"><option value="">Pas de minimum</option></select></div>
+    <div><label for="f-max">Budget maximum</label><select id="f-max"><option value="">Pas de maximum</option></select></div>
     <button class="btn btn-nuit" type="submit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Rechercher</button>
   </form>
 </div>
@@ -756,26 +761,79 @@ function prixTexte(b){
 }
 const libelleTransaction = (t) => t==="location" ? "À louer" : t==="vente_location" ? "Vente ou location" : "À vendre";
 
+/* Quartiers connus par ville (mêmes listes que FDO Gestion), complétés par ceux des biens en ligne */
+const QUARTIERS = {"Yaoundé":["Ahala","Awae","Bastos","Biteng","Biyem-Assi","Briqueterie","Centre-ville","Dakar","Damas","Efoulan","Ekié","Ekounou","Elig-Edzoa","Elig-Essono","Emana","Emombo","Essos","Etoa-Meki","Etoudi","Golf","Kondengui","Madagascar","Mballa II","Melen","Mendong","Messa","Messamendongo","Messassi","Mfandena","Mimboman","Mokolo","Mvan","Mvé I (Essabi)","Mvog-Ada","Mvog-Atangana Mballa","Mvog-Mbi","Mvolyé","Ngoa-Ekellé","Ngousso","Nkolbisson","Nkoldongo","Nkolmesseng","Nkomkana","Nkomo","Nkozoa","Nlongkak","Nsam","Nsimalen","Obili","Odza","Olembé","Omnisport","Oyom-Abang","Santa Barbara","Simbock","Tsinga"],"Douala":["Akwa","Ange Raphaël","Bali","Bassa","Bépanda","Bonabéri","Bonamoussadi","Bonanjo","Bonapriso","Cité des Palmiers","Deïdo","Denver","Japoma","Kotto","Logbessou","Logpom","Makepe","Ndogbong","Ndogpassi","Ndokoti","New-Bell","Nyalla","PK8","PK10","PK12","PK14","Village","Yassa"],"Kribi":["Afan-Mabé","Bongahélé","Centre-ville","Dombé","Grand Batanga","Lolabé","Londji","Mpalla","Ngoyé"],"Bafoussam":["Banengo","Centre-ville","Djeleng","Famla","Kamkop","Kouogouo","Ndiengdam","Tamdja","Tougang"],"Garoua":["Bibémiré","Centre-ville","Djamboutou","Kollere","Laindé","Marouaré","Poumpoumré","Roumdé Adjia","Yelwa"],"Bamenda":["Bayelle","Commercial Avenue","Mankon","Mile 4 Nkwen","Nkwen","Ntamulung","Ntarinkon","Old Town","Up Station"],"Limbe":["Batoke","Bota","Church Street","Down Beach","Gardens","Mabeta","Middle Farms","Mile 2","Mile 4","New Town"],"Buea":["Bokwai","Bomaka","Bonduma","Buea Town","Check Point","Clerks Quarter","Great Soppo","Mile 16 (Bolifamba)","Mile 17","Molyko","Muea"],"Ebolowa":["Abang","Angalé","Centre-ville","Mekalat","New-Town","Nko'ovos"],"Maroua":["Centre-ville","Djarengol","Domayo","Dougoï","Founangué","Hardéo","Kakataré","Lopéré","Palar","Pitoaré"]};
+const TYPES_TOUS = ["Appartement","Studio","Maison","Villa","Immeuble","Terrain","Bureau","Local commercial"];
+const BUDGETS = {
+  location: [25000,50000,75000,100000,150000,200000,300000,500000,750000,1000000,2000000],
+  vente: [1000000,2500000,5000000,10000000,15000000,25000000,35000000,50000000,75000000,100000000,150000000,250000000,500000000]
+};
+const court = (n) => n >= 1e6 ? (n/1e6).toLocaleString("fr-FR") + " M FCFA" : n.toLocaleString("fr-FR").replace(/\u202f| /g," ") + " FCFA";
+const triFr = (a,b) => a.localeCompare(b,"fr");
+
 function remplirTypes(){
-  const types = [...new Set(BIENS.map(b=>b.type_bien).filter(Boolean))].sort();
-  const sel = document.getElementById("f-type");
-  types.forEach(t => sel.insertAdjacentHTML("beforeend", `<option>${esc(t)}</option>`));
+  const types = [...new Set([...TYPES_TOUS, ...BIENS.map(b=>b.type_bien).filter(Boolean)])].sort(triFr);
+  document.getElementById("f-type").innerHTML = '<option value="">Tous les types</option>' + types.map(t => `<option>${esc(t)}</option>`).join("");
+  const villes = [...new Set([...Object.keys(QUARTIERS), ...BIENS.map(b=>b.ville).filter(Boolean)])].sort(triFr);
+  const fv = document.getElementById("f-ville");
+  fv.innerHTML = '<option value="">Toutes les villes</option>' + villes.map(v => `<option>${esc(v)}</option>`).join("");
+  fv.onchange = remplirQuartiers;
+  document.getElementById("f-transaction").onchange = remplirBudgets;
+  remplirBudgets();
+}
+function remplirQuartiers(){
+  const v = document.getElementById("f-ville").value, fq = document.getElementById("f-quartier");
+  if(!v){ fq.innerHTML = '<option value="">Tous les quartiers</option>'; fq.disabled = true; return; }
+  const avec = new Set(BIENS.filter(b => b.ville === v).map(b => b.quartier).filter(Boolean));
+  const tous = [...new Set([...(QUARTIERS[v]||[]), ...avec])].sort(triFr);
+  fq.innerHTML = '<option value="">Tous les quartiers</option>' + tous.map(q => `<option value="${esc(q)}">${esc(q)}${avec.has(q) ? " ✓" : ""}</option>`).join("");
+  fq.disabled = false;
+}
+function remplirBudgets(){
+  const tr = document.getElementById("f-transaction").value;
+  const pas = tr === "location" ? BUDGETS.location : tr === "vente" ? BUDGETS.vente : [...BUDGETS.location, ...BUDGETS.vente.filter(n => n > 2000000)];
+  const suffixe = tr === "location" ? " / mois" : "";
+  for (const [id, vide] of [["f-min","Pas de minimum"],["f-max","Pas de maximum"]]){
+    const el = document.getElementById(id), avant = el.value;
+    el.innerHTML = `<option value="">${vide}</option>` + pas.map(n => `<option value="${n}">${court(n)}${suffixe}</option>`).join("");
+    if ([...el.options].some(o => o.value === avant)) el.value = avant;
+  }
+}
+/* Prix pris en compte pour le budget : le loyer si l'on cherche à louer, le prix de vente si l'on cherche à acheter */
+function prixPour(b, tr){
+  const v = b.prix_vente ?? (b.transaction!=="location" ? b.prix : null);
+  const l = b.prix_location ?? (b.transaction==="location" ? b.prix : null);
+  if(tr === "location") return [l];
+  if(tr === "vente") return [v];
+  return [v, l];
 }
 
 const PIN = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>';
 
+function rechercheTexte(){
+  const g = (id) => { const el = document.getElementById(id); return el && el.value ? el.options[el.selectedIndex].text.replace(" ✓","") : ""; };
+  const c = [g("f-transaction"), g("f-type"), [g("f-quartier"), g("f-ville")].filter(Boolean).join(", "),
+    g("f-min") ? "budget à partir de " + g("f-min") : "", g("f-max") ? "jusqu'à " + g("f-max") : ""].filter(Boolean);
+  return "Bonjour FDO Immobilier, je cherche un bien" + (c.length ? " : " + c.join(" · ") : " : ");
+}
 function afficherBiens(){
   const tr = document.getElementById("f-transaction").value;
   const ty = document.getElementById("f-type").value;
-  const vi = document.getElementById("f-ville").value.trim().toLowerCase();
+  const vi = document.getElementById("f-ville").value;
+  const qu = document.getElementById("f-quartier").value;
+  const mi = Number(document.getElementById("f-min").value) || 0;
+  const ma = Number(document.getElementById("f-max").value) || Infinity;
+  const dansBudget = (b) => (!mi && ma === Infinity) || prixPour(b, tr).some(p => p && Number(p) >= mi && Number(p) <= ma);
   const liste = BIENS.filter(b =>
     (!tr || b.transaction===tr || b.transaction==="vente_location") &&
     (!ty || b.type_bien===ty) &&
-    (!vi || `${b.ville} ${b.quartier}`.toLowerCase().includes(vi))
+    (!vi || b.ville===vi) &&
+    (!qu || b.quartier===qu) &&
+    dansBudget(b)
   );
   const g = document.getElementById("grille-biens");
   if(!liste.length){
-    g.innerHTML = `<div class="vide" style="grid-column:1/-1"><p>${BIENS.length ? "Aucun bien ne correspond à votre recherche pour le moment." : "Nos annonces arrivent bientôt."}<br>Dites-nous ce que vous cherchez : nous avons peut-être le bien idéal hors ligne.</p><a class="btn btn-wa" target="_blank" rel="noopener" href="${waLien("Bonjour, je cherche un bien : ")}">Décrire ma recherche sur WhatsApp</a></div>`;
+    g.innerHTML = `<div class="vide" style="grid-column:1/-1"><p>${BIENS.length ? "Aucun bien en ligne ne correspond à ces critères pour le moment." : "Nos annonces arrivent bientôt."}<br>Dites-nous ce que vous cherchez : nous avons peut-être le bien idéal hors ligne.</p><a class="btn btn-wa" target="_blank" rel="noopener" href="${waLien(rechercheTexte())}">Décrire ma recherche sur WhatsApp</a></div>`;
     return;
   }
   g.innerHTML = liste.map((b) => {
