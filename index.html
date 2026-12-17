@@ -788,6 +788,8 @@ const BUDGETS = {
 };
 const court = (n) => n >= 1e6 ? (n/1e6).toLocaleString("fr-FR") + " M FCFA" : n.toLocaleString("fr-FR").replace(/\u202f| /g," ") + " FCFA";
 const triFr = (a,b) => a.localeCompare(b,"fr");
+/* Comparaison souple : sans majuscules, accents ni tirets (« biteng » = « Biteng », « Mvog Mbi » = « Mvog-Mbi ») */
+const norm = (t) => String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
 
 function remplirTypes(){
   const types = [...new Set([...TYPES_TOUS, ...BIENS.map(b=>b.type_bien).filter(Boolean)])].sort(triFr);
@@ -802,9 +804,13 @@ function remplirTypes(){
 function remplirQuartiers(){
   const v = document.getElementById("f-ville").value, fq = document.getElementById("f-quartier");
   if(!v){ fq.innerHTML = '<option value="">Tous les quartiers</option>'; fq.disabled = true; return; }
-  const avec = new Set(BIENS.filter(b => b.ville === v).map(b => b.quartier).filter(Boolean));
-  const tous = [...new Set([...(QUARTIERS[v]||[]), ...avec])].sort(triFr);
-  fq.innerHTML = '<option value="">Tous les quartiers</option>' + tous.map(q => `<option value="${esc(q)}">${esc(q)}${avec.has(q) ? " ✓" : ""}</option>`).join("");
+  const cap = (q) => q.charAt(0).toUpperCase() + q.slice(1);
+  const parNom = new Map((QUARTIERS[v]||[]).map(q => [norm(q), q]));
+  const avec = new Set();
+  BIENS.filter(b => norm(b.ville) === norm(v) && b.quartier).forEach(b => {
+    const k = norm(b.quartier); if(!parNom.has(k)) parNom.set(k, cap(String(b.quartier).trim())); avec.add(k); });
+  const tous = [...parNom.entries()].sort((a,b) => triFr(a[1], b[1]));
+  fq.innerHTML = '<option value="">Tous les quartiers</option>' + tous.map(([k,q]) => `<option value="${esc(q)}">${esc(q)}${avec.has(k) ? " ✓" : ""}</option>`).join("");
   fq.disabled = false;
 }
 function remplirBudgets(){
@@ -833,7 +839,7 @@ function afficherAutour(crit, resultats){
   const box = document.getElementById("autour");
   if(!crit.quartier && !crit.ville){ box.hidden = true; box.innerHTML = ""; return; }
   const ref = {...crit};
-  const dansQ = BIENS.filter(b => crit.quartier && b.quartier === crit.quartier && b.lat != null);
+  const dansQ = BIENS.filter(b => crit.quartier && norm(b.quartier) === norm(crit.quartier) && b.lat != null);
   if(dansQ.length){ ref.lat = dansQ[0].lat; ref.lng = dansQ[0].lng; }
   const deja = new Set(resultats.map(b => BIENS.indexOf(b)));
   const liste = similaires(ref, deja, 12);
@@ -858,8 +864,8 @@ function afficherBiens(){
   const liste = BIENS.filter(b =>
     (!tr || b.transaction===tr || b.transaction==="vente_location") &&
     (!ty || b.type_bien===ty) &&
-    (!vi || b.ville===vi) &&
-    (!qu || b.quartier===qu) &&
+    (!vi || norm(b.ville)===norm(vi)) &&
+    (!qu || norm(b.quartier)===norm(qu) || norm(b.quartier).includes(norm(qu)) || norm(b.titre).includes(norm(qu))) &&
     dansBudget(b)
   );
   const g = document.getElementById("grille-biens");
@@ -896,9 +902,9 @@ function similaires(ref, exclure = new Set(), n = 10){
     if(exclure.has(i) || b === ref) return null;
     const compatible = !tr || b.transaction === tr || b.transaction === "vente_location" || tr === "vente_location";
     if(!compatible) return null;
-    const memeQ = ref.quartier && b.quartier === ref.quartier;
+    const memeQ = ref.quartier && norm(b.quartier) === norm(ref.quartier);
     const secteur = ref.lat != null && b.lat != null && Math.abs(b.lat - ref.lat) <= 0.051 && Math.abs(b.lng - ref.lng) <= 0.051;
-    const memeV = ref.ville && b.ville === ref.ville;
+    const memeV = ref.ville && norm(b.ville) === norm(ref.ville);
     if(!memeQ && !secteur && !memeV) return null;
     let s = (memeQ ? 6 : 0) + (secteur ? 4 : 0) + (memeV ? 1 : 0) + (ref.type_bien && b.type_bien === ref.type_bien ? 2 : 0);
     const p = prixRef(b); if(p0 && p && p >= p0 * 0.6 && p <= p0 * 1.4) s += 2;
