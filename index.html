@@ -336,6 +336,7 @@
     <div class="tete"><div><div class="sur rv">Nos biens</div><h2 class="rv d1">Biens disponibles</h2></div>
       <p class="chapo rv d2">Maisons, appartements, terrains et locaux commerciaux, mis à jour directement depuis notre agence.</p></div>
     <div class="grille" id="grille-biens"><p class="charge">Chargement des biens…</p></div>
+    <div class="autour" id="autour" hidden></div>
   </div>
 </section>
 
@@ -623,6 +624,20 @@
   .caracs span{background:var(--pierre);color:var(--nuit);padding:7px 14px;border-radius:999px;font-size:14px;font-weight:600}
   .modale-corps p.desc{color:var(--gris);margin-bottom:22px;white-space:pre-line}
   .modale-actions{display:flex;flex-wrap:wrap;gap:10px}
+  /* Offres similaires qui défilent */
+  .simil{margin-top:26px;border-top:1px solid var(--bord);padding-top:20px}
+  .simil h4,.autour h3{font:800 18px/1.2 var(--titre);color:var(--nuit);margin-bottom:12px}
+  .defile{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;padding-bottom:8px;scrollbar-width:thin}
+  .defile .mini{flex:0 0 220px;scroll-snap-align:start;border:1px solid var(--bord);border-radius:16px;overflow:hidden;cursor:pointer;background:#fff;transition:transform .3s,box-shadow .3s}
+  .defile .mini:hover{transform:translateY(-3px);box-shadow:var(--ombre)}
+  .defile .mini .im{aspect-ratio:4/3;background:linear-gradient(135deg,var(--nuit-2),var(--nuit-3));position:relative;display:grid;place-items:center;color:rgba(255,255,255,.5)}
+  .defile .mini .im img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .defile .mini .im svg.ph{width:40px;height:40px}
+  .defile .mini .tx{padding:10px 12px}.defile .mini .px{font:800 15px var(--titre);color:var(--vert)}
+  .defile .mini .t{font:700 14px/1.25 var(--titre);color:var(--nuit);margin:2px 0}.defile .mini .q{font-size:12.5px;color:var(--gris)}
+  .defile .mini .pres{display:inline-block;margin-top:4px;font:700 11px var(--titre);color:var(--vert);background:var(--vert-pale);border-radius:99px;padding:2px 8px}
+  .autour{margin-top:40px}
+  .resa textarea{width:100%;min-height:80px;padding:12px 14px;border:1.5px solid var(--bord);border-radius:14px;font-size:16px;background:#fff}
   @media(max-width:520px){.modale{padding:0;align-items:flex-end}.modale-boite{border-radius:24px 24px 0 0;max-height:94vh}.modale-actions .btn{flex:1 1 100%}}
 </style>
 <div class="modale" id="modale" role="dialog" aria-modal="true" aria-labelledby="m-titre">
@@ -637,6 +652,7 @@
       <div class="caracs" id="m-caracs"></div>
       <p class="desc" id="m-desc"></p>
       <div class="modale-actions"><button type="button" class="btn btn-vert" id="m-resa">Réserver une visite</button><a class="btn btn-wa" id="m-wa" target="_blank" rel="noopener">Je suis intéressé(e) – WhatsApp</a><a class="btn btn-ligne" href="tel:+237683959727">Appeler l'agence</a></div>
+      <div class="simil" id="m-simil" hidden></div>
     </div>
   </div>
 </div>
@@ -736,6 +752,8 @@ async function chargerBiens(){
         prix_location: p.rent_price,
         ville: p.city,
         quartier: p.neighborhood,
+        lat: p.lat != null ? Number(p.lat) : null,
+        lng: p.lng != null ? Number(p.lng) : null,
         chambres: p.bedrooms,
         sdb: p.bathrooms,
         surface: p.area_m2,
@@ -810,6 +828,19 @@ function prixPour(b, tr){
 
 const PIN = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>';
 
+/* Après une recherche dans un quartier : d'autres offres tout autour, même si elles sortent un peu des critères */
+function afficherAutour(crit, resultats){
+  const box = document.getElementById("autour");
+  if(!crit.quartier && !crit.ville){ box.hidden = true; box.innerHTML = ""; return; }
+  const ref = {...crit};
+  const dansQ = BIENS.filter(b => crit.quartier && b.quartier === crit.quartier && b.lat != null);
+  if(dansQ.length){ ref.lat = dansQ[0].lat; ref.lng = dansQ[0].lng; }
+  const deja = new Set(resultats.map(b => BIENS.indexOf(b)));
+  const liste = similaires(ref, deja, 12);
+  if(!liste.length){ box.hidden = true; box.innerHTML = ""; return; }
+  box.innerHTML = `<h3>${resultats.length ? "D'autres offres" : "Des offres"} autour de ${esc(crit.quartier || crit.ville)}</h3>` + miniCartes(liste);
+  box.hidden = false; brancherMinis(box);
+}
 function rechercheTexte(){
   const g = (id) => { const el = document.getElementById(id); return el && el.value ? el.options[el.selectedIndex].text.replace(" ✓","") : ""; };
   const c = [g("f-transaction"), g("f-type"), [g("f-quartier"), g("f-ville")].filter(Boolean).join(", "),
@@ -832,6 +863,7 @@ function afficherBiens(){
     dansBudget(b)
   );
   const g = document.getElementById("grille-biens");
+  afficherAutour({transaction: tr, type_bien: ty, ville: vi, quartier: qu, prix: mi || (ma !== Infinity ? ma : 0)}, liste);
   if(!liste.length){
     g.innerHTML = `<div class="vide" style="grid-column:1/-1"><p>${BIENS.length ? "Aucun bien en ligne ne correspond à ces critères pour le moment." : "Nos annonces arrivent bientôt."}<br>Dites-nous ce que vous cherchez : nous avons peut-être le bien idéal hors ligne.</p><a class="btn btn-wa" target="_blank" rel="noopener" href="${waLien(rechercheTexte())}">Décrire ma recherche sur WhatsApp</a></div>`;
     return;
@@ -854,6 +886,59 @@ function afficherBiens(){
   }).join("");
 }
 
+/* =================== OFFRES SIMILAIRES ===================
+   Même quartier d'abord, puis le même secteur (position arrondie ~5 km), puis la même ville ;
+   bonus pour le même type de bien et un prix proche. Les offres défilent doucement. */
+const prixRef = (b) => Number(b.prix_location ?? b.prix_vente ?? b.prix ?? 0) || 0;
+function similaires(ref, exclure = new Set(), n = 10){
+  const tr = ref.transaction, p0 = ref.prix || prixRef(ref);
+  return BIENS.map((b, i) => {
+    if(exclure.has(i) || b === ref) return null;
+    const compatible = !tr || b.transaction === tr || b.transaction === "vente_location" || tr === "vente_location";
+    if(!compatible) return null;
+    const memeQ = ref.quartier && b.quartier === ref.quartier;
+    const secteur = ref.lat != null && b.lat != null && Math.abs(b.lat - ref.lat) <= 0.051 && Math.abs(b.lng - ref.lng) <= 0.051;
+    const memeV = ref.ville && b.ville === ref.ville;
+    if(!memeQ && !secteur && !memeV) return null;
+    let s = (memeQ ? 6 : 0) + (secteur ? 4 : 0) + (memeV ? 1 : 0) + (ref.type_bien && b.type_bien === ref.type_bien ? 2 : 0);
+    const p = prixRef(b); if(p0 && p && p >= p0 * 0.6 && p <= p0 * 1.4) s += 2;
+    return {i, s, pres: memeQ ? "Même quartier" : secteur ? "Tout près" : "Même ville"};
+  }).filter(Boolean).sort((a, b) => b.s - a.s).slice(0, n);
+}
+const TIMERS = new Map();
+function defiler(el){
+  clearInterval(TIMERS.get(el));
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  let pause = false;
+  ["pointerenter","touchstart","focusin"].forEach(ev => el.addEventListener(ev, () => pause = true, {passive:true}));
+  ["pointerleave","touchend","focusout"].forEach(ev => el.addEventListener(ev, () => setTimeout(() => pause = false, 2500), {passive:true}));
+  TIMERS.set(el, setInterval(() => {
+    if(pause || !el.isConnected || !el.offsetParent) return;
+    const pas = (el.querySelector(".mini")?.offsetWidth || 220) + 14;
+    el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 ? el.scrollTo({left:0}) : el.scrollBy({left:pas});
+  }, 3200));
+}
+function miniCartes(liste){
+  return `<div class="defile" role="list">${liste.map(({i, pres}) => { const b = BIENS[i], p = photosDe(b)[0];
+    return `<article class="mini" role="listitem" tabindex="0" data-i="${i}" aria-label="${esc(b.titre||b.type_bien)}">
+      <div class="im">${icone(b.type_bien)}${p?`<img src="${esc(p)}" alt="" loading="lazy" onerror="this.remove()">`:""}</div>
+      <div class="tx"><div class="px">${esc(prixTexte(b))}</div><div class="t">${esc(b.titre||b.type_bien)}</div>
+      <div class="q">${esc([b.quartier,b.ville].filter(Boolean).join(", "))}</div><span class="pres">${pres}</span></div></article>`; }).join("")}</div>`;
+}
+function brancherMinis(box){
+  box.querySelectorAll(".mini").forEach(m => {
+    m.onclick = () => ouvrirModale(+m.dataset.i);
+    m.onkeydown = e => { if(e.key==="Enter"||e.key===" "){ e.preventDefault(); ouvrirModale(+m.dataset.i); } };
+  });
+  const d = box.querySelector(".defile"); if(d) defiler(d);
+}
+function afficherSimilaires(b){
+  const box = document.getElementById("m-simil"), liste = similaires(b);
+  if(!liste.length){ box.hidden = true; box.innerHTML = ""; return; }
+  box.innerHTML = `<h4>Autres offres autour de ${esc(b.quartier || b.ville || "ce bien")}</h4>` + miniCartes(liste);
+  box.hidden = false; brancherMinis(box);
+}
+
 function ouvrirModale(i){
   const b = BIENS[i]; if(!b) return; const photos = photosDe(b);
   const gal = document.getElementById("m-galerie");
@@ -871,6 +956,8 @@ function ouvrirModale(i){
   document.getElementById("m-caracs").innerHTML = c.map(x=>`<span>${esc(x)}</span>`).join("");
   document.getElementById("m-desc").textContent = b.description || "";
   document.getElementById("m-resa").onclick = () => ouvrirResa(i);
+  afficherSimilaires(b);
+  document.querySelector("#modale .modale-boite").scrollTop = 0;
   document.getElementById("m-wa").href = waLien(`Bonjour FDO Immobilier, je suis intéressé(e) par le bien réf. ${b.reference||""} (${b.titre||b.type_bien||""}). Est-il toujours disponible ?`);
   document.getElementById("modale").classList.add("ouverte");
   document.body.style.overflow="hidden";
@@ -897,35 +984,77 @@ function formuleDe(b, pour){
 const R = {};
 function ouvrirResa(i){
   const b = BIENS[i]; if(!b) return;
-  Object.assign(R, {b, etape:1, nom:"", tel:"", date:"", creneau:"Matin (8h – 12h)", pour: b.transaction==="vente" ? "achat" : "location", premium:false, moyen:"momo", ref:""});
+  Object.assign(R, {b, i, etape:1, nom:"", tel:"", email:"", profil:"Salarié(e)", personnes:"1", date:"", creneau:"Matin (8h – 12h)", pour: b.transaction==="vente" ? "achat" : "location",
+    usage:"", contratNom:"moi", raison:"", rythme:"", entree:"", msg:"", premium:false, moyen:"momo", ref:"", envoye:false});
   fermerModale(); document.getElementById("resa").classList.add("ouverte"); document.body.style.overflow="hidden"; dessinerResa();
 }
-function fermerResa(){ document.getElementById("resa").classList.remove("ouverte"); document.body.style.overflow=""; }
+function fermerResa(){
+  const el = document.getElementById("resa"), etaitOuverte = el.classList.contains("ouverte");
+  el.classList.remove("ouverte"); document.body.style.overflow="";
+  // Le visiteur abandonne sans valider : on lui repropose ce bien et les offres autour
+  if(etaitOuverte && R.b && !R.envoye && similaires(R.b).length){
+    ouvrirModale(R.i);
+    setTimeout(() => document.getElementById("m-simil")?.scrollIntoView({behavior:"smooth", block:"start"}), 350);
+  }
+}
 function montant(){ const f = formuleDe(R.b, R.pour); return f.prix + (R.premium ? PREMIUM_EN_PLUS : 0); }
 function dessinerResa(){
   const c = document.getElementById("r-corps"), b = R.b, f = formuleDe(b, R.pour);
-  const barre = `<div class="etapes-resa">${[1,2,3].map(k=>`<i class="${k<=R.etape?"on":""}"></i>`).join("")}</div>`;
+  const barre = `<div class="etapes-resa">${[1,2,3,4].map(k=>`<i class="${k<=R.etape?"on":""}"></i>`).join("")}</div>`;
   const titreBien = `<p class="mu">${esc(b.titre||b.type_bien)} · ${esc([b.quartier,b.ville].filter(Boolean).join(", "))}${b.reference?` · Réf. ${esc(b.reference)}`:""}</p>`;
   if(R.etape===1){
     const auj = new Date(); auj.setMinutes(auj.getMinutes()-auj.getTimezoneOffset());
     c.innerHTML = barre + `<h3 id="r-titre">Réserver une visite</h3>` + titreBien +
       `<div class="champ"><label for="r-nom">Nom et prénom</label><input id="r-nom" autocomplete="name" value="${esc(R.nom)}"></div>
        <div class="champ"><label for="r-tel">Téléphone (WhatsApp de préférence)</label><input id="r-tel" inputmode="tel" autocomplete="tel" placeholder="6XX XX XX XX" value="${esc(R.tel)}"></div>
+       <div class="deux"><div class="champ"><label for="r-mail">E-mail (facultatif)</label><input id="r-mail" type="email" autocomplete="email" value="${esc(R.email)}"></div>
+       <div class="champ"><label for="r-profil">Vous êtes</label><select id="r-profil">${["Salarié(e)","Fonctionnaire","Commerçant(e) / indépendant(e)","Étudiant(e)","Entreprise / société","Association / ONG","Autre"].map(x=>`<option${x===R.profil?" selected":""}>${x}</option>`).join("")}</select></div></div>
        ${b.transaction==="vente_location"?`<div class="champ"><label for="r-pour">Vous souhaitez</label><select id="r-pour"><option value="location"${R.pour==="location"?" selected":""}>Louer ce bien</option><option value="achat"${R.pour==="achat"?" selected":""}>Acheter ce bien</option></select></div>`:""}
        <div class="deux"><div class="champ"><label for="r-date">Date souhaitée</label><input id="r-date" type="date" min="${auj.toISOString().slice(0,10)}" value="${esc(R.date)}"></div>
        <div class="champ"><label for="r-cr">Moment de la journée</label><select id="r-cr">${["Matin (8h – 12h)","Après-midi (12h – 16h)","Fin de journée (16h – 18h)"].map(x=>`<option${x===R.creneau?" selected":""}>${x}</option>`).join("")}</select></div></div>
        <p class="err" id="r-err"></p>
-       <div class="actions"><span></span><button class="btn btn-vert" id="r-suiv">Choisir ma formule →</button></div>`;
+       <div class="champ"><label for="r-pers">Nombre de personnes à la visite</label><select id="r-pers">${["1","2","3","4 ou plus"].map(x=>`<option${x===R.personnes?" selected":""}>${x}</option>`).join("")}</select></div>
+       <div class="actions"><span></span><button class="btn btn-vert" id="r-suiv">Continuer →</button></div>`;
     document.getElementById("r-suiv").onclick = () => {
       const v = id => (document.getElementById(id)?.value || "").trim();
-      R.nom = v("r-nom"); R.tel = v("r-tel"); R.date = v("r-date"); R.creneau = v("r-cr"); if(document.getElementById("r-pour")) R.pour = v("r-pour");
+      R.nom = v("r-nom"); R.tel = v("r-tel"); R.email = v("r-mail"); R.profil = v("r-profil"); R.personnes = v("r-pers"); R.date = v("r-date"); R.creneau = v("r-cr"); if(document.getElementById("r-pour")) R.pour = v("r-pour");
       const err = document.getElementById("r-err");
       if(R.nom.length < 3) return err.textContent = "Indiquez votre nom.";
       if(!/^(\+?237)?\s?[26][\d\s]{7,11}$/.test(R.tel)) return err.textContent = "Numéro de téléphone invalide (ex. 6XX XX XX XX).";
       if(!R.date) return err.textContent = "Choisissez la date de la visite.";
+      if(R.email && !/^\S+@\S+\.\S+$/.test(R.email)) return err.textContent = "Adresse e-mail invalide.";
       R.etape = 2; dessinerResa();
     };
   } else if(R.etape===2){
+    // Votre projet : contrat et mode de paiement envisagés
+    const achat = R.pour === "achat";
+    const contrats = achat ? ["Achat pour habiter","Achat pour investir / louer","Achat pour une activité commerciale"]
+      : ["Bail d'habitation (logement)","Bail commercial / professionnel (bureau, boutique)","Location meublée de courte durée"];
+    const rythmes = achat ? ["Paiement comptant","Paiement échelonné","Crédit bancaire"] : ["Mensuel","Trimestriel","Semestriel","Annuel"];
+    if(!contrats.includes(R.usage)) R.usage = contrats[R.profil.startsWith("Entreprise") && !achat ? 1 : 0];
+    if(!rythmes.includes(R.rythme)) R.rythme = rythmes[0];
+    c.innerHTML = barre + `<h3 id="r-titre">Votre projet</h3>` + titreBien +
+      `<div class="champ"><label for="r-usage">Type de contrat souhaité</label><select id="r-usage">${contrats.map(x=>`<option${x===R.usage?" selected":""}>${esc(x)}</option>`).join("")}</select></div>
+       <div class="champ"><label for="r-cnom">Contrat libellé au nom de</label><select id="r-cnom">
+         <option value="moi"${R.contratNom==="moi"?" selected":""}>Moi-même (personne physique)</option>
+         <option value="societe"${R.contratNom==="societe"?" selected":""}>Mon entreprise / ma structure</option>
+         <option value="tiers"${R.contratNom==="tiers"?" selected":""}>Une autre personne</option></select></div>
+       <div class="champ" id="r-rs-box"${R.contratNom==="moi"?" hidden":""}><label for="r-rs">${R.contratNom==="societe"?"Raison sociale (et n° de contribuable si possible)":"Nom de la personne"}</label><input id="r-rs" value="${esc(R.raison)}"></div>
+       <div class="deux"><div class="champ"><label for="r-ry">${achat?"Mode de paiement envisagé":"Paiement du loyer"}</label><select id="r-ry">${rythmes.map(x=>`<option${x===R.rythme?" selected":""}>${esc(x)}</option>`).join("")}</select></div>
+       <div class="champ"><label for="r-entree">${achat?"Achat souhaité vers":"Entrée souhaitée le"}</label><input id="r-entree" type="${achat?"month":"date"}" value="${esc(R.entree)}"></div></div>
+       <div class="champ"><label for="r-msg">Précisions (facultatif)</label><textarea id="r-msg" placeholder="Ex. besoin d'un parking, animal de compagnie, activité prévue…">${esc(R.msg)}</textarea></div>
+       <p class="err" id="r-err"></p>
+       <div class="actions"><button class="btn btn-ligne" id="r-prec">← Retour</button><button class="btn btn-vert" id="r-suiv">Choisir ma formule →</button></div>`;
+    const cn = document.getElementById("r-cnom");
+    cn.onchange = () => { R.contratNom = cn.value; const bx = document.getElementById("r-rs-box"); bx.hidden = cn.value === "moi";
+      bx.querySelector("label").textContent = cn.value === "societe" ? "Raison sociale (et n° de contribuable si possible)" : "Nom de la personne"; };
+    const lire2 = () => { const v = id => (document.getElementById(id)?.value || "").trim();
+      R.usage = v("r-usage"); R.contratNom = v("r-cnom"); R.raison = v("r-rs"); R.rythme = v("r-ry"); R.entree = v("r-entree"); R.msg = v("r-msg"); };
+    document.getElementById("r-prec").onclick = () => { lire2(); R.etape = 1; dessinerResa(); };
+    document.getElementById("r-suiv").onclick = () => { lire2();
+      if(R.contratNom !== "moi" && R.raison.length < 2) return document.getElementById("r-err").textContent = R.contratNom === "societe" ? "Indiquez le nom de l'entreprise." : "Indiquez le nom de la personne.";
+      R.etape = 3; dessinerResa(); };
+  } else if(R.etape===3){
     c.innerHTML = barre + `<h3 id="r-titre">Votre formule</h3>` + titreBien +
       `<div class="choix">
         <label><input type="radio" name="fm" value="0"${R.premium?"":" checked"}><span><b>${esc(f.nom)}</b><small>${esc(f.txt)} · visite accompagnée par un agent FDO</small></span><span class="px">${fcfa(f.prix)}</span></label>
@@ -937,8 +1066,8 @@ function dessinerResa(){
       <div class="actions"><button class="btn btn-ligne" id="r-prec">← Retour</button><button class="btn btn-vert" id="r-suiv">Payer et confirmer →</button></div>`;
     c.querySelectorAll('input[name="fm"]').forEach(x => x.onchange = () => { R.premium = x.value==="1"; });
     c.querySelectorAll('input[name="mp"]').forEach(x => x.onchange = () => { R.moyen = x.value; });
-    document.getElementById("r-prec").onclick = () => { R.etape = 1; dessinerResa(); };
-    document.getElementById("r-suiv").onclick = () => { R.etape = 3; dessinerResa(); };
+    document.getElementById("r-prec").onclick = () => { R.etape = 2; dessinerResa(); };
+    document.getElementById("r-suiv").onclick = () => { R.etape = 4; dessinerResa(); };
   } else {
     const m = PAIEMENT[R.moyen], total = montant();
     const instr = R.moyen==="banque"
@@ -950,10 +1079,13 @@ function dessinerResa(){
        ${R.moyen==="banque"?"":`<div class="champ"><label for="r-ref">Référence de la transaction (facultatif)</label><input id="r-ref" placeholder="Reçue par SMS après le paiement" value="${esc(R.ref)}"></div>`}
        <div class="actions"><button class="btn btn-ligne" id="r-prec">← Retour</button><button class="btn btn-wa" id="r-ok">Confirmer ma réservation sur WhatsApp</button></div>
        <p class="mu" style="margin-top:14px;font-size:13.5px">Votre visite est confirmée par notre équipe dès réception du paiement.</p>`;
-    document.getElementById("r-prec").onclick = () => { R.etape = 2; dessinerResa(); };
+    document.getElementById("r-prec").onclick = () => { R.etape = 3; dessinerResa(); };
     document.getElementById("r-ok").onclick = () => {
       R.ref = (document.getElementById("r-ref")?.value || "").trim();
-      const txt = `Bonjour FDO Immobilier, je réserve une visite.\n\nBien : ${b.titre||b.type_bien}${b.reference?` (réf. ${b.reference})`:""}\nLieu : ${[b.quartier,b.ville].filter(Boolean).join(", ")}\nPour : ${R.pour==="achat"?"un achat":"une location"}\nDate souhaitée : ${R.date.split("-").reverse().join("/")} · ${R.creneau}\nFormule : ${R.premium?"Premium":f.nom} · ${fcfa(total)}\nPaiement : ${m.nom}${R.ref?` · réf. ${R.ref}`:(R.moyen==="banque"?" · merci de m'envoyer les coordonnées bancaires":"")}\n\nNom : ${R.nom}\nTéléphone : ${R.tel}`;
+      const nomContrat = R.contratNom === "moi" ? R.nom : R.raison + (R.contratNom === "societe" ? " (entreprise)" : "");
+      const entree = R.entree ? (R.pour==="achat" ? R.entree.split("-").reverse().join("/") : R.entree.split("-").reverse().join("/")) : "";
+      const txt = `Bonjour FDO Immobilier, je réserve une visite.\n\n*Bien* : ${b.titre||b.type_bien}${b.reference?` (réf. ${b.reference})`:""}\nLieu : ${[b.quartier,b.ville].filter(Boolean).join(", ")}\nPour : ${R.pour==="achat"?"un achat":"une location"}\nDate de visite souhaitée : ${R.date.split("-").reverse().join("/")} · ${R.creneau} · ${R.personnes} personne(s)\n\n*Mon projet*\nContrat : ${R.usage}\nContrat libellé au nom de : ${nomContrat}\n${R.pour==="achat"?"Paiement envisagé":"Paiement du loyer"} : ${R.rythme}${entree?`\n${R.pour==="achat"?"Achat vers":"Entrée souhaitée le"} : ${entree}`:""}${R.msg?`\nPrécisions : ${R.msg}`:""}\n\n*Frais de visite*\nFormule : ${R.premium?"Premium":f.nom} · ${fcfa(total)}\nPaiement : ${m.nom}${R.ref?` · réf. ${R.ref}`:(R.moyen==="banque"?" · merci de m'envoyer les coordonnées bancaires":"")}\n\n*Mes coordonnées*\nNom : ${R.nom}\nTéléphone : ${R.tel}${R.email?`\nE-mail : ${R.email}`:""}\nProfil : ${R.profil}`;
+      R.envoye = true;
       window.open(waLien(txt), "_blank");
     };
   }
@@ -989,7 +1121,7 @@ function afficherFormations(){
 }
 function ouvrirInscription(k){
   const t = FORMATIONS[k]; if(!t) return;
-  Object.assign(R, {f:t, etapeF:1, nom:"", tel:"", moyen:"momo", ref:""});
+  Object.assign(R, {b:null, f:t, etapeF:1, nom:"", tel:"", moyen:"momo", ref:""});
   document.getElementById("resa").classList.add("ouverte"); document.body.style.overflow="hidden"; dessinerInscription();
 }
 function dessinerInscription(){
@@ -1074,7 +1206,7 @@ function afficherOffres(){
   grille.addEventListener("keydown", e => { const c = e.target.closest(".carte"); if(c && (e.key==="Enter"||e.key===" ")){ e.preventDefault(); ouvrirModale(+c.dataset.i); } });
   document.getElementById("m-fermer").addEventListener("click", fermerModale);
   document.getElementById("modale").addEventListener("click", e => { if(e.target.id==="modale") fermerModale(); });
-  document.addEventListener("keydown", e => { if(e.key==="Escape"){ fermerModale(); fermerResa(); } });
+  document.addEventListener("keydown", e => { if(e.key==="Escape"){ document.getElementById("resa").classList.contains("ouverte") ? fermerResa() : fermerModale(); } });
   document.getElementById("r-fermer").addEventListener("click", fermerResa);
   document.getElementById("resa").addEventListener("click", e => { if(e.target.id==="resa") fermerResa(); });
 
