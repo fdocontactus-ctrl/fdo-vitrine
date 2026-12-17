@@ -106,7 +106,7 @@
       <a href="#metiers">Nos métiers</a>
       <a href="#biens">Nos biens</a>
       <a href="#realisations">Réalisations</a>
-      <a href="#methode">Méthode</a>
+      <a href="#formules">Visites</a>
       <a href="#contact">Contact</a>
       <a class="btn btn-vert" href="#contact" data-objet="Demande de devis – construction (BTP)">Demander un devis</a>
     </nav>
@@ -387,6 +387,44 @@
 </section>
 
 <style>
+  /* ====== FORMULES DE VISITE ====== */
+  .formules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;align-items:stretch}
+  .formule{border:1.5px solid var(--bord);border-radius:22px;padding:30px 28px;display:flex;flex-direction:column;gap:14px;background:#fff;position:relative}
+  .formule.top{background:var(--nuit);color:#fff;border-color:var(--nuit);box-shadow:var(--ombre)}
+  .formule .ruban{position:absolute;top:-13px;left:28px;background:var(--vert);color:#fff;font:700 12px var(--titre);padding:6px 12px;border-radius:999px}
+  .formule h3{font-size:22px;font-weight:800}
+  .formule .tarif{font:800 clamp(30px,3.4vw,40px)/1 var(--titre);letter-spacing:-.03em}
+  .formule .tarif small{font:600 14px 'Manrope',sans-serif;color:var(--gris);letter-spacing:0}
+  .formule.top .tarif small,.formule.top .pour{color:#aab4b8}
+  .formule .pour{color:var(--gris);font-size:15px}
+  .formule ul{list-style:none;display:grid;gap:10px;margin:4px 0 8px;font-size:15px}
+  .formule li{display:flex;gap:10px}.formule li::before{content:"";flex:none;width:18px;height:18px;margin-top:3px;border-radius:50%;background:var(--vert-pale) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234caf3a' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12 4 4 8-8'/%3E%3C/svg%3E") center/12px no-repeat}
+  .formule.top li::before{background-color:rgba(98,198,77,.18)}
+  .formule .btn{margin-top:auto}
+  .paie{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;margin-top:30px;color:var(--gris);font-size:14.5px}
+  .paie span{background:var(--pierre);border:1px solid var(--bord);border-radius:999px;padding:7px 14px;font-weight:700;color:var(--nuit)}
+  @media(max-width:960px){.formules{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="formules">
+  <div class="c">
+    <div class="tete"><div><div class="sur rv">Visites</div><h2 class="rv d1">Nos formules de visite</h2></div>
+      <p class="chapo rv d2">Un bien vous intéresse ? Réservez votre visite en ligne, choisissez votre formule et réglez les frais par Mobile Money ou virement.</p></div>
+    <div class="formules">
+      <div class="formule rv"><h3>Économique</h3><div class="tarif">5 000 <small>FCFA / visite</small></div><p class="pour">Chambres, studios et appartements à louer à moins de 100 000 FCFA par mois.</p>
+        <ul><li>Visite accompagnée par un agent FDO</li><li>Rendez-vous fixé selon vos disponibilités</li><li>Réservation et paiement depuis votre téléphone</li></ul>
+        <a class="btn btn-ligne" href="#biens">Choisir un bien</a></div>
+      <div class="formule rv d1"><h3>Classique</h3><div class="tarif">10 000 <small>FCFA / visite · location</small></div><div class="tarif" style="font-size:clamp(22px,2.4vw,28px)">15 000 <small>FCFA / visite · achat</small></div><p class="pour">Appartements à 100 000 FCFA par mois et plus, duplex, villas, immeubles, et toutes les visites en vue d'un achat.</p>
+        <ul><li>Visite accompagnée par un agent FDO</li><li>Présentation détaillée du bien et de ses conditions</li><li>Réservation et paiement depuis votre téléphone</li></ul>
+        <a class="btn btn-ligne" href="#biens">Choisir un bien</a></div>
+      <div class="formule top rv d2"><span class="ruban">Le plus confortable</span><h3>Premium</h3><div class="tarif">+5 000 <small style="color:#aab4b8">FCFA</small></div><p class="pour">En plus de la formule du bien : soit 10 000, 15 000 ou 20 000 FCFA par visite.</p>
+        <ul><li>Déplacement en véhicule avec votre agent</li><li>Prise en charge prioritaire</li><li>Plus d'offres proposées selon vos critères</li></ul>
+        <a class="btn btn-vert" href="#biens">Choisir un bien</a></div>
+    </div>
+    <div class="paie rv">Paiement accepté : <span>MTN Mobile Money</span><span>Orange Money</span><span>Virement bancaire</span></div>
+  </div>
+</section>
+
+<style>
   /* ====== MÉTHODE ====== */
   .etapes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px;counter-reset:e}
   .etape{position:relative;padding:30px 26px 28px;border-radius:var(--r);background:var(--pierre);counter-increment:e}
@@ -566,8 +604,34 @@
       <div class="lieu" id="m-lieu"></div>
       <div class="caracs" id="m-caracs"></div>
       <p class="desc" id="m-desc"></p>
-      <div class="modale-actions"><a class="btn btn-wa" id="m-wa" target="_blank" rel="noopener">Je suis intéressé(e) – WhatsApp</a><a class="btn btn-ligne" href="tel:+237683959727">Appeler l'agence</a></div>
+      <div class="modale-actions"><button type="button" class="btn btn-vert" id="m-resa">Réserver une visite</button><a class="btn btn-wa" id="m-wa" target="_blank" rel="noopener">Je suis intéressé(e) – WhatsApp</a><a class="btn btn-ligne" href="tel:+237683959727">Appeler l'agence</a></div>
     </div>
+  </div>
+</div>
+
+<style>
+  /* ====== RÉSERVATION DE VISITE ====== */
+  .etapes-resa{display:flex;gap:6px;margin:4px 0 20px}.etapes-resa i{flex:1;height:5px;border-radius:9px;background:var(--bord)}.etapes-resa i.on{background:var(--vert)}
+  .resa h3{font:800 24px/1.2 var(--titre);color:var(--nuit);margin-bottom:4px}
+  .resa .mu{color:var(--gris);margin-bottom:16px}
+  .resa .champ{margin-bottom:12px}.resa label{font:700 13px var(--titre);color:var(--gris);display:block;margin-bottom:6px}
+  .resa input,.resa select{width:100%;min-height:52px;padding:12px 14px;border:1.5px solid var(--bord);border-radius:14px;font-size:16px;background:#fff}
+  .choix{display:grid;gap:10px;margin-bottom:16px}
+  .choix label{display:flex;gap:14px;align-items:flex-start;border:1.5px solid var(--bord);border-radius:16px;padding:16px;cursor:pointer;color:var(--texte);font:inherit;margin:0}
+  .choix label:has(input:checked){border-color:var(--vert);background:var(--vert-pale)}
+  .choix input{flex:none;width:20px;height:20px;min-height:0;padding:0;margin-top:3px;accent-color:var(--vert)}
+  .choix label>span:not(.px){flex:1 1 0;min-width:0}.choix b{font:800 17px var(--titre);color:var(--nuit)}.choix .px{flex:none;font:800 16px var(--titre);white-space:nowrap;color:var(--nuit)}
+  .choix small{display:block;color:var(--gris);font-size:13.5px}
+  .total{display:flex;justify-content:space-between;align-items:center;background:var(--nuit);color:#fff;border-radius:16px;padding:16px 18px;margin:6px 0 16px}.total b{font:800 24px var(--titre)}
+  .instr{border:1.5px dashed var(--bord);border-radius:16px;padding:16px;margin-bottom:14px;font-size:15px}
+  .instr b.num{font:800 22px var(--titre);color:var(--nuit);letter-spacing:.02em}
+  .resa .err{color:#b3261e;font-size:14px;min-height:20px}
+  .resa .actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;margin-top:8px}
+  @media(max-width:520px){.resa .actions .btn{flex:1 1 100%}}
+</style>
+<div class="modale" id="resa" role="dialog" aria-modal="true" aria-labelledby="r-titre">
+  <div class="modale-boite"><button class="fermer" id="r-fermer" aria-label="Fermer">×</button>
+    <div class="modale-corps resa" id="r-corps"></div>
   </div>
 </div>
 
@@ -721,12 +785,95 @@ function ouvrirModale(i){
   const c = [libelleTransaction(b.transaction), b.type_bien, b.chambres?`${b.chambres} chambre(s)`:"", b.sdb?`${b.sdb} salle(s) de bain`:"", b.surface?`${b.surface} m²`:"", ...(b.equipements||[]), b.reference?`Réf. ${b.reference}`:""].filter(Boolean);
   document.getElementById("m-caracs").innerHTML = c.map(x=>`<span>${esc(x)}</span>`).join("");
   document.getElementById("m-desc").textContent = b.description || "";
+  document.getElementById("m-resa").onclick = () => ouvrirResa(i);
   document.getElementById("m-wa").href = waLien(`Bonjour FDO Immobilier, je suis intéressé(e) par le bien réf. ${b.reference||""} (${b.titre||b.type_bien||""}). Est-il toujours disponible ?`);
   document.getElementById("modale").classList.add("ouverte");
   document.body.style.overflow="hidden";
   document.getElementById("m-fermer").focus();
 }
 function fermerModale(){ document.getElementById("modale").classList.remove("ouverte"); document.body.style.overflow=""; }
+
+/* =================== RÉSERVATION DE VISITE ===================
+   Tarifs : location < 100 000 FCFA/mois (chambres, studios, petits appartements) = Économique 5 000 ;
+   autres locations (appartements, duplex, villas, immeubles) = Classique 10 000 ; visite pour un achat = 15 000 ;
+   Premium = tarif du bien + 5 000 (véhicule, priorité, plus d'offres). */
+const PAIEMENT = {
+  momo:  {nom:"MTN Mobile Money", numero:"683 95 97 27", code:"*126#"},
+  om:    {nom:"Orange Money",     numero:"695 14 51 69", code:"#150#"},
+  banque:{nom:"Virement bancaire", banque:"Afriland First Bank"}
+};
+const PREMIUM_EN_PLUS = 5000;
+function formuleDe(b, pour){
+  const loyer = Number(b.prix_location ?? (b.transaction==="location" ? b.prix : 0)) || 0;
+  if(pour==="achat") return {nom:"Classique · achat", prix:15000, txt:"Visite en vue d'un achat"};
+  if((loyer && loyer < 100000) || /studio|chambre/i.test(b.type_bien||"")) return {nom:"Économique", prix:5000, txt:"Chambres, studios et appartements à moins de 100 000 FCFA/mois"};
+  return {nom:"Classique", prix:10000, txt:"Appartements, duplex, villas et immeubles"};
+}
+const R = {};
+function ouvrirResa(i){
+  const b = BIENS[i]; if(!b) return;
+  Object.assign(R, {b, etape:1, nom:"", tel:"", date:"", creneau:"Matin (8h – 12h)", pour: b.transaction==="vente" ? "achat" : "location", premium:false, moyen:"momo", ref:""});
+  fermerModale(); document.getElementById("resa").classList.add("ouverte"); document.body.style.overflow="hidden"; dessinerResa();
+}
+function fermerResa(){ document.getElementById("resa").classList.remove("ouverte"); document.body.style.overflow=""; }
+function montant(){ const f = formuleDe(R.b, R.pour); return f.prix + (R.premium ? PREMIUM_EN_PLUS : 0); }
+function dessinerResa(){
+  const c = document.getElementById("r-corps"), b = R.b, f = formuleDe(b, R.pour);
+  const barre = `<div class="etapes-resa">${[1,2,3].map(k=>`<i class="${k<=R.etape?"on":""}"></i>`).join("")}</div>`;
+  const titreBien = `<p class="mu">${esc(b.titre||b.type_bien)} · ${esc([b.quartier,b.ville].filter(Boolean).join(", "))}${b.reference?` · Réf. ${esc(b.reference)}`:""}</p>`;
+  if(R.etape===1){
+    const auj = new Date(); auj.setMinutes(auj.getMinutes()-auj.getTimezoneOffset());
+    c.innerHTML = barre + `<h3 id="r-titre">Réserver une visite</h3>` + titreBien +
+      `<div class="champ"><label for="r-nom">Nom et prénom</label><input id="r-nom" autocomplete="name" value="${esc(R.nom)}"></div>
+       <div class="champ"><label for="r-tel">Téléphone (WhatsApp de préférence)</label><input id="r-tel" inputmode="tel" autocomplete="tel" placeholder="6XX XX XX XX" value="${esc(R.tel)}"></div>
+       ${b.transaction==="vente_location"?`<div class="champ"><label for="r-pour">Vous souhaitez</label><select id="r-pour"><option value="location"${R.pour==="location"?" selected":""}>Louer ce bien</option><option value="achat"${R.pour==="achat"?" selected":""}>Acheter ce bien</option></select></div>`:""}
+       <div class="deux"><div class="champ"><label for="r-date">Date souhaitée</label><input id="r-date" type="date" min="${auj.toISOString().slice(0,10)}" value="${esc(R.date)}"></div>
+       <div class="champ"><label for="r-cr">Moment de la journée</label><select id="r-cr">${["Matin (8h – 12h)","Après-midi (12h – 16h)","Fin de journée (16h – 18h)"].map(x=>`<option${x===R.creneau?" selected":""}>${x}</option>`).join("")}</select></div></div>
+       <p class="err" id="r-err"></p>
+       <div class="actions"><span></span><button class="btn btn-vert" id="r-suiv">Choisir ma formule →</button></div>`;
+    document.getElementById("r-suiv").onclick = () => {
+      const v = id => (document.getElementById(id)?.value || "").trim();
+      R.nom = v("r-nom"); R.tel = v("r-tel"); R.date = v("r-date"); R.creneau = v("r-cr"); if(document.getElementById("r-pour")) R.pour = v("r-pour");
+      const err = document.getElementById("r-err");
+      if(R.nom.length < 3) return err.textContent = "Indiquez votre nom.";
+      if(!/^(\+?237)?\s?[26][\d\s]{7,11}$/.test(R.tel)) return err.textContent = "Numéro de téléphone invalide (ex. 6XX XX XX XX).";
+      if(!R.date) return err.textContent = "Choisissez la date de la visite.";
+      R.etape = 2; dessinerResa();
+    };
+  } else if(R.etape===2){
+    c.innerHTML = barre + `<h3 id="r-titre">Votre formule</h3>` + titreBien +
+      `<div class="choix">
+        <label><input type="radio" name="fm" value="0"${R.premium?"":" checked"}><span><b>${esc(f.nom)}</b><small>${esc(f.txt)} · visite accompagnée par un agent FDO</small></span><span class="px">${fcfa(f.prix)}</span></label>
+        <label><input type="radio" name="fm" value="1"${R.premium?" checked":""}><span><b>Premium</b><small>Déplacement en véhicule avec votre agent, prise en charge prioritaire, plus d'offres proposées selon vos critères</small></span><span class="px">${fcfa(f.prix + PREMIUM_EN_PLUS)}</span></label>
+      </div>
+      <div class="champ"><label>Moyen de paiement</label><div class="choix">
+        ${Object.entries(PAIEMENT).map(([k,m])=>`<label><input type="radio" name="mp" value="${k}"${R.moyen===k?" checked":""}><span><b>${m.nom}</b><small>${k==="banque"?esc(m.banque):"Paiement depuis votre téléphone"}</small></span></label>`).join("")}
+      </div></div>
+      <div class="actions"><button class="btn btn-ligne" id="r-prec">← Retour</button><button class="btn btn-vert" id="r-suiv">Payer et confirmer →</button></div>`;
+    c.querySelectorAll('input[name="fm"]').forEach(x => x.onchange = () => { R.premium = x.value==="1"; });
+    c.querySelectorAll('input[name="mp"]').forEach(x => x.onchange = () => { R.moyen = x.value; });
+    document.getElementById("r-prec").onclick = () => { R.etape = 1; dessinerResa(); };
+    document.getElementById("r-suiv").onclick = () => { R.etape = 3; dessinerResa(); };
+  } else {
+    const m = PAIEMENT[R.moyen], total = montant();
+    const instr = R.moyen==="banque"
+      ? `<p>Effectuez un virement de <b>${fcfa(total)}</b> à l'ordre de <b>FDO Immobilier et BTP SARL</b> chez <b>${esc(m.banque)}</b>.</p><p style="margin-top:8px">Les coordonnées bancaires complètes vous sont envoyées sur WhatsApp dès que vous confirmez ci-dessous.</p>`
+      : `<p>Envoyez <b>${fcfa(total)}</b> par <b>${m.nom}</b> au numéro :</p><p style="margin:6px 0"><b class="num">${m.numero}</b></p><p>Depuis votre téléphone, composez <a href="tel:${encodeURIComponent(m.code)}" style="font-weight:800;color:var(--vert)">${m.code}</a> puis suivez les étapes « transfert » ou « paiement ». Vérifiez le nom du bénéficiaire avant de valider.</p>`;
+    c.innerHTML = barre + `<h3 id="r-titre">Paiement des frais de visite</h3>` + titreBien +
+      `<div class="total"><span>${esc(R.premium ? "Premium" : f.nom)} · ${esc(R.date.split("-").reverse().join("/"))}</span><b>${fcfa(total)}</b></div>
+       <div class="instr">${instr}</div>
+       ${R.moyen==="banque"?"":`<div class="champ"><label for="r-ref">Référence de la transaction (facultatif)</label><input id="r-ref" placeholder="Reçue par SMS après le paiement" value="${esc(R.ref)}"></div>`}
+       <div class="actions"><button class="btn btn-ligne" id="r-prec">← Retour</button><button class="btn btn-wa" id="r-ok">Confirmer ma réservation sur WhatsApp</button></div>
+       <p class="mu" style="margin-top:14px;font-size:13.5px">Votre visite est confirmée par notre équipe dès réception du paiement.</p>`;
+    document.getElementById("r-prec").onclick = () => { R.etape = 2; dessinerResa(); };
+    document.getElementById("r-ok").onclick = () => {
+      R.ref = (document.getElementById("r-ref")?.value || "").trim();
+      const txt = `Bonjour FDO Immobilier, je réserve une visite.\n\nBien : ${b.titre||b.type_bien}${b.reference?` (réf. ${b.reference})`:""}\nLieu : ${[b.quartier,b.ville].filter(Boolean).join(", ")}\nPour : ${R.pour==="achat"?"un achat":"une location"}\nDate souhaitée : ${R.date.split("-").reverse().join("/")} · ${R.creneau}\nFormule : ${R.premium?"Premium":f.nom} · ${fcfa(total)}\nPaiement : ${m.nom}${R.ref?` · réf. ${R.ref}`:(R.moyen==="banque"?" · merci de m'envoyer les coordonnées bancaires":"")}\n\nNom : ${R.nom}\nTéléphone : ${R.tel}`;
+      window.open(waLien(txt), "_blank");
+    };
+  }
+  c.querySelector("input,select,button.btn-vert")?.focus();
+}
 
 function afficherOffres(){
   const V = BIENS.filter(b => b.vedette);
@@ -770,7 +917,9 @@ function afficherOffres(){
   grille.addEventListener("keydown", e => { const c = e.target.closest(".carte"); if(c && (e.key==="Enter"||e.key===" ")){ e.preventDefault(); ouvrirModale(+c.dataset.i); } });
   document.getElementById("m-fermer").addEventListener("click", fermerModale);
   document.getElementById("modale").addEventListener("click", e => { if(e.target.id==="modale") fermerModale(); });
-  document.addEventListener("keydown", e => { if(e.key==="Escape") fermerModale(); });
+  document.addEventListener("keydown", e => { if(e.key==="Escape"){ fermerModale(); fermerResa(); } });
+  document.getElementById("r-fermer").addEventListener("click", fermerResa);
+  document.getElementById("resa").addEventListener("click", e => { if(e.target.id==="resa") fermerResa(); });
 
   /* Boutons qui préremplissent l'objet du formulaire */
   document.addEventListener("click", e => { const a = e.target.closest("[data-objet]"); if(!a) return; const s = document.getElementById("c-objet"); [...s.options].forEach(o => { if(o.text===a.dataset.objet) s.value=o.text; }); });
