@@ -107,6 +107,7 @@
       <a href="#biens">Nos biens</a>
       <a href="#realisations">Réalisations</a>
       <a href="#formules">Visites</a>
+      <a href="#formations">Formations</a>
       <a href="#contact">Contact</a>
       <a class="btn btn-vert" href="#contact" data-objet="Demande de devis – construction (BTP)">Demander un devis</a>
     </nav>
@@ -256,7 +257,7 @@
 <div class="c faits">
   <div class="rv"><b>5<span> ha</span></b><small>Lotissement aménagé et commercialisé à Nsimalen</small></div>
   <div class="rv d1"><b>5<span> ans</span></b><small>D'expérience dans l'immobilier au Cameroun</small></div>
-  <div class="rv d2"><b>6</b><small>Métiers réunis sous un même toit</small></div>
+  <div class="rv d2"><b>7</b><small>Métiers réunis sous un même toit</small></div>
   <div class="rv d3"><b>6<span> j/7</span></b><small>Réponse sur WhatsApp, du lundi au samedi</small></div>
 </div>
 
@@ -280,7 +281,7 @@
 <section id="metiers">
   <div class="c">
     <div class="tete"><div><div class="sur rv">Nos métiers</div><h2 class="rv d1">Construire, gérer,<br>valoriser.</h2></div>
-      <p class="chapo rv d2">Trois pôles, six métiers, un seul interlocuteur. Nous prenons en charge votre projet immobilier dans sa totalité, sans que vous ayez à coordonner plusieurs prestataires.</p></div>
+      <p class="chapo rv d2">Construction, gestion, vente, conseil et formation : un seul interlocuteur. Nous prenons en charge votre projet immobilier dans sa totalité, sans que vous ayez à coordonner plusieurs prestataires.</p></div>
     <div class="poles">
       <div class="pole rv">
         <div class="pole-t"><b>Construire</b><span>01</span></div>
@@ -296,6 +297,7 @@
         <div class="pole-t"><b>Valoriser</b><span>03</span></div>
         <div class="metier"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 4l9 7M5 10v10h14V10M10 20v-5h4v5"/></svg></div><h3>Vente de biens</h3><p>Maisons, villas, appartements : nous trouvons l'acheteur ou le bien qui vous correspond.</p><a href="#contact" data-objet="Je veux vendre ou faire louer mon bien">Vendre mon bien →</a></div>
         <div class="metier"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg></div><h3>Conseil &amp; investissement</h3><p>Estimation, conseil en investissement et accompagnement administratif.</p><a href="#contact" data-objet="Investir dans l'immobilier">Parler à un conseiller →</a></div>
+        <div class="metier"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5M22 9v6"/></svg></div><h3>Formation (FDO Académie)</h3><p>Formations aux métiers de l'immobilier et du BTP : agent immobilier, gestion locative, foncier, chantier, investissement.</p><a href="#formations">Voir les formations →</a></div>
       </div>
     </div>
   </div>
@@ -425,6 +427,30 @@
 </section>
 
 <style>
+  /* ====== FORMATIONS (FDO Académie) ====== */
+  #formations{background:var(--nuit);color:#fff}
+  #formations h2{color:#fff}#formations .chapo{color:#aab4b8}
+  .forms{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:20px}
+  .fcarte{background:var(--nuit-2);border:1px solid rgba(255,255,255,.08);border-radius:20px;padding:26px;display:flex;flex-direction:column;gap:10px;transition:transform .3s,border-color .3s}
+  .fcarte:hover{transform:translateY(-4px);border-color:rgba(98,198,77,.5)}
+  .fcarte .dom{font:700 12.5px var(--titre);color:var(--vert-vif)}
+  .fcarte h3{font-size:20px;font-weight:700;color:#fff}
+  .fcarte p{color:#aab4b8;font-size:15px}
+  .fcarte .infos{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+  .fcarte .infos span{background:rgba(255,255,255,.07);border-radius:999px;padding:5px 12px;font-size:13px;color:#dfe5e7}
+  .fcarte .pied-f{margin-top:auto;padding-top:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;border-top:1px solid rgba(255,255,255,.08)}
+  .fcarte .pied-f b{font:800 22px var(--titre)}
+  .fcarte .btn{min-height:46px;padding:0 18px}
+</style>
+<section id="formations">
+  <div class="c">
+    <div class="tete"><div><div class="sur rv">FDO Académie</div><h2 class="rv d1">Formez-vous aux métiers<br>de l'immobilier.</h2></div>
+      <p class="chapo rv d2">Des formations pratiques, données par des professionnels du terrain, pour se lancer ou progresser dans l'immobilier et le BTP au Cameroun.</p></div>
+    <div class="forms" id="grille-formations"></div>
+  </div>
+</section>
+
+<style>
   /* ====== MÉTHODE ====== */
   .etapes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px;counter-reset:e}
   .etape{position:relative;padding:30px 26px 28px;border-radius:var(--r);background:var(--pierre);counter-increment:e}
@@ -511,6 +537,7 @@
           <option>Je cherche à louer</option>
           <option>Je veux vendre ou faire louer mon bien</option>
           <option>Gestion locative</option>
+          <option>Formation aux métiers de l'immobilier</option>
           <option>Autre demande</option>
         </select></div>
       <div><label for="c-message">Votre message</label><textarea id="c-message" placeholder="Lieu, surface, budget, délai souhaité…"></textarea></div>
@@ -539,7 +566,7 @@
         <p class="appel">Le portail de l'immobilier au Cameroun.</p>
         <a class="btn btn-vert" href="#contact" data-objet="Demande de devis – construction (BTP)" style="display:inline-flex">Demander un devis</a>
       </div>
-      <div><h4>Nos métiers</h4><a href="#metiers">Construction (BTP)</a><a href="#metiers">Terrains &amp; lotissements</a><a href="#metiers">Gestion locative</a><a href="#biens">Vente &amp; location</a><a href="#metiers">Conseil &amp; investissement</a></div>
+      <div><h4>Nos métiers</h4><a href="#metiers">Construction (BTP)</a><a href="#metiers">Terrains &amp; lotissements</a><a href="#metiers">Gestion locative</a><a href="#biens">Vente &amp; location</a><a href="#metiers">Conseil &amp; investissement</a><a href="#formations">Formations (FDO Académie)</a></div>
       <div><h4>Contact</h4><a class="lien-wa" target="_blank" rel="noopener">WhatsApp : +237 695 14 51 69</a><a href="tel:+237683959727">Tél : +237 683 95 97 27</a><a href="mailto:fdocontactus@gmail.com">fdocontactus@gmail.com</a><span style="display:block;padding:4px 0">Yaoundé, Cameroun</span></div>
     </div>
     <div class="copyright"><span>© <span id="annee"></span> FDO Immobilier et BTP SARL. Tous droits réservés.</span><span>Construire · Gérer · Valoriser</span></div>
@@ -875,6 +902,78 @@ function dessinerResa(){
   c.querySelector("input,select,button.btn-vert")?.focus();
 }
 
+/* =================== FORMATIONS (FDO Académie) ===================
+   Les formations publiées dans FDO Gestion (module Formations) s'affichent ici.
+   Tant qu'aucune n'est publiée, la liste des métiers enseignés s'affiche, avec une demande de programme. */
+const METIERS_FORMATION = [
+  ["Agent immobilier et négociation","Prospecter, présenter un bien, négocier et conclure une vente ou une location."],
+  ["Gestion locative","Sélection des locataires, baux, encaissement des loyers, impayés et rapports aux propriétaires."],
+  ["Foncier et sécurisation des terrains","Titre foncier, vérifications, démarches et pièges à éviter avant d'acheter un terrain."],
+  ["Construction et suivi de chantier (BTP)","Étapes d'un chantier, devis, matériaux, suivi des travaux et réception."],
+  ["Investissement immobilier","Choisir, financer et rentabiliser un bien : location, revente, lotissement."],
+  ["Marketing immobilier digital","Photos, annonces, réseaux sociaux et WhatsApp pour vendre et louer plus vite."]
+];
+let FORMATIONS = [];
+const FORMAT_TXT = {presentiel:"En présentiel", en_ligne:"En ligne", mixte:"Présentiel + en ligne"};
+async function chargerFormations(){
+  try{ FORMATIONS = await lire("public_trainings?select=*&order=next_session.asc.nullslast"); }catch(e){ FORMATIONS = []; }
+}
+function afficherFormations(){
+  const g = document.getElementById("grille-formations");
+  if(FORMATIONS.length){
+    g.innerHTML = FORMATIONS.map((t,k) => `<article class="fcarte"><div class="dom">${esc(t.domain)}</div><h3>${esc(t.title)}</h3>${t.description?`<p>${esc(String(t.description).slice(0,220))}${String(t.description).length>220?"…":""}</p>`:""}
+      <div class="infos"><span>${esc(FORMAT_TXT[t.format]||"")}</span>${t.duration?`<span>${esc(t.duration)}</span>`:""}${t.next_session?`<span>Prochaine session : ${esc(String(t.next_session).split("-").reverse().join("/"))}</span>`:""}${t.places?`<span>${esc(t.places)} places</span>`:""}</div>
+      <div class="pied-f"><b>${t.price?fcfa(t.price):"Gratuit"}</b><button type="button" class="btn btn-vert" data-f="${k}">S'inscrire</button></div></article>`).join("");
+  } else {
+    g.innerHTML = METIERS_FORMATION.map(([m,d]) => `<article class="fcarte"><div class="dom">Métier</div><h3>${esc(m)}</h3><p>${esc(d)}</p>
+      <div class="pied-f"><span style="color:#aab4b8;font-size:14px">Programme et dates sur demande</span><a class="btn btn-clair" target="_blank" rel="noopener" href="${waLien(`Bonjour FDO Immobilier, je souhaite recevoir le programme et les prochaines dates de la formation « ${m} ».`)}">Demander le programme</a></div></article>`).join("");
+  }
+}
+function ouvrirInscription(k){
+  const t = FORMATIONS[k]; if(!t) return;
+  Object.assign(R, {f:t, etapeF:1, nom:"", tel:"", moyen:"momo", ref:""});
+  document.getElementById("resa").classList.add("ouverte"); document.body.style.overflow="hidden"; dessinerInscription();
+}
+function dessinerInscription(){
+  const c = document.getElementById("r-corps"), t = R.f;
+  const barre = `<div class="etapes-resa">${[1,2].map(k=>`<i class="${k<=R.etapeF?"on":""}"></i>`).join("")}</div>`;
+  const sous = `<p class="mu">${esc(t.domain)} · ${esc(FORMAT_TXT[t.format]||"")}${t.next_session?` · session du ${esc(String(t.next_session).split("-").reverse().join("/"))}`:""}</p>`;
+  if(R.etapeF===1){
+    c.innerHTML = barre + `<h3 id="r-titre">${esc(t.title)}</h3>` + sous +
+      `<div class="champ"><label for="r-nom">Nom et prénom</label><input id="r-nom" autocomplete="name" value="${esc(R.nom)}"></div>
+       <div class="champ"><label for="r-tel">Téléphone (WhatsApp de préférence)</label><input id="r-tel" inputmode="tel" autocomplete="tel" placeholder="6XX XX XX XX" value="${esc(R.tel)}"></div>
+       ${t.price?`<div class="champ"><label>Moyen de paiement</label><div class="choix">${Object.entries(PAIEMENT).map(([k,m])=>`<label><input type="radio" name="mp" value="${k}"${R.moyen===k?" checked":""}><span><b>${m.nom}</b><small>${k==="banque"?esc(m.banque):"Paiement depuis votre téléphone"}</small></span></label>`).join("")}</div></div>`:""}
+       <p class="err" id="r-err"></p>
+       <div class="actions"><span></span><button class="btn btn-vert" id="r-suiv">${t.price?"Payer et confirmer →":"Confirmer mon inscription"}</button></div>`;
+    c.querySelectorAll('input[name="mp"]').forEach(x => x.onchange = () => { R.moyen = x.value; });
+    document.getElementById("r-suiv").onclick = () => {
+      R.nom = document.getElementById("r-nom").value.trim(); R.tel = document.getElementById("r-tel").value.trim();
+      const err = document.getElementById("r-err");
+      if(R.nom.length < 3) return err.textContent = "Indiquez votre nom.";
+      if(!/^(\+?237)?\s?[26][\d\s]{7,11}$/.test(R.tel)) return err.textContent = "Numéro de téléphone invalide (ex. 6XX XX XX XX).";
+      if(!t.price){ envoyerInscription(); return; }
+      R.etapeF = 2; dessinerInscription();
+    };
+  } else {
+    const m = PAIEMENT[R.moyen];
+    const instr = R.moyen==="banque"
+      ? `<p>Effectuez un virement de <b>${fcfa(t.price)}</b> à l'ordre de <b>FDO Immobilier et BTP SARL</b> chez <b>${esc(m.banque)}</b>.</p><p style="margin-top:8px">Les coordonnées bancaires complètes vous sont envoyées sur WhatsApp dès que vous confirmez ci-dessous.</p>`
+      : `<p>Envoyez <b>${fcfa(t.price)}</b> par <b>${m.nom}</b> au numéro :</p><p style="margin:6px 0"><b class="num">${m.numero}</b></p><p>Composez <a href="tel:${encodeURIComponent(m.code)}" style="font-weight:800;color:var(--vert)">${m.code}</a> puis suivez les étapes. Vérifiez le nom du bénéficiaire avant de valider.</p>`;
+    c.innerHTML = barre + `<h3 id="r-titre">Paiement de la formation</h3>` + sous +
+      `<div class="total"><span>${esc(t.title)}</span><b>${fcfa(t.price)}</b></div><div class="instr">${instr}</div>
+       ${R.moyen==="banque"?"":`<div class="champ"><label for="r-ref">Référence de la transaction (facultatif)</label><input id="r-ref" placeholder="Reçue par SMS après le paiement" value="${esc(R.ref)}"></div>`}
+       <div class="actions"><button class="btn btn-ligne" id="r-prec">← Retour</button><button class="btn btn-wa" id="r-ok">Confirmer mon inscription sur WhatsApp</button></div>
+       <p class="mu" style="margin-top:14px;font-size:13.5px">Votre place est confirmée par notre équipe dès réception du paiement.</p>`;
+    document.getElementById("r-prec").onclick = () => { R.etapeF = 1; dessinerInscription(); };
+    document.getElementById("r-ok").onclick = () => { R.ref = (document.getElementById("r-ref")?.value || "").trim(); envoyerInscription(); };
+  }
+}
+function envoyerInscription(){
+  const t = R.f, m = PAIEMENT[R.moyen];
+  const txt = `Bonjour FDO Immobilier, je souhaite m'inscrire à une formation.\n\nFormation : ${t.title}\nMétier : ${t.domain}${t.next_session?`\nSession : ${String(t.next_session).split("-").reverse().join("/")}`:""}\nPrix : ${t.price?fcfa(t.price):"Gratuit"}${t.price?`\nPaiement : ${m.nom}${R.ref?` · réf. ${R.ref}`:(R.moyen==="banque"?" · merci de m'envoyer les coordonnées bancaires":"")}`:""}\n\nNom : ${R.nom}\nTéléphone : ${R.tel}`;
+  window.open(waLien(txt), "_blank");
+}
+
 function afficherOffres(){
   const V = BIENS.filter(b => b.vedette);
   const sec = document.getElementById("offres"), piste = document.getElementById("piste"), pts = document.getElementById("points");
@@ -945,6 +1044,8 @@ function afficherOffres(){
   document.querySelectorAll(".rv").forEach(el => obs.observe(el));
 
   chargerBiens().then(() => { remplirTypes(); afficherBiens(); afficherOffres(); });
+  afficherFormations(); chargerFormations().then(afficherFormations);
+  document.getElementById("grille-formations").addEventListener("click", e => { const b = e.target.closest("[data-f]"); if(b) ouvrirInscription(+b.dataset.f); });
 }
 </script>
 </body>
