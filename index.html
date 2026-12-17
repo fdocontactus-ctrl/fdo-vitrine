@@ -428,7 +428,7 @@
         <ul><li>Déplacement en véhicule avec votre agent</li><li>Prise en charge prioritaire</li><li>Plus d'offres proposées selon vos critères</li></ul>
         <a class="btn btn-vert" href="#biens">Choisir un bien</a></div>
     </div>
-    <div class="paie rv">Paiement accepté : <span>MTN Mobile Money</span><span>Orange Money</span><span>Virement bancaire</span></div>
+    <div class="paie rv">Paiement accepté : <span><i class="op momo petit">MoMo</i>MTN Mobile Money</span><span><i class="op om petit">OM</i>Orange Money</span><span><i class="op banque petit">BANK</i>Virement bancaire</span></div>
   </div>
 </section>
 
@@ -607,6 +607,7 @@
 
 <style>
   /* ====== FENÊTRE DÉTAIL ====== */
+  body:has(.modale.ouverte) .barre-mobile,body:has(.modale.ouverte) .wa-flottant{display:none}
   .modale{position:fixed;inset:0;background:rgba(10,14,15,.72);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;z-index:100;padding:16px}
   .modale.ouverte{display:flex;animation:fond .3s}
   .modale-boite{background:#fff;border-radius:24px;max-width:780px;width:100%;max-height:92vh;overflow:auto;position:relative;animation:monte .4s cubic-bezier(.2,.7,.2,1)}
@@ -637,6 +638,22 @@
   .defile .mini .t{font:700 14px/1.25 var(--titre);color:var(--nuit);margin:2px 0}.defile .mini .q{font-size:12.5px;color:var(--gris)}
   .defile .mini .pres{display:inline-block;margin-top:4px;font:700 11px var(--titre);color:var(--vert);background:var(--vert-pale);border-radius:99px;padding:2px 8px}
   .autour{margin-top:40px}
+  /* Badges des opérateurs (couleurs des marques, sans reproduire leurs logos officiels) */
+  .op{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:46px;height:46px;border-radius:12px;font:900 12px/1 var(--titre);letter-spacing:-.3px;text-align:center}
+  .op.momo{background:#ffcb05;color:#004f71;border-radius:50%}
+  .op.om{background:#ff7900;color:#fff}
+  .op.banque{background:var(--nuit);color:#fff}
+  .op.petit{width:30px;height:30px;font-size:9px;border-radius:8px}.op.momo.petit{border-radius:50%}
+  .paie span{display:inline-flex;align-items:center;gap:8px}
+  .choix .op{margin-top:-2px}
+  .recap{border:1.5px solid var(--bord);border-radius:16px;overflow:hidden;margin-bottom:14px}
+  .recap h4{background:var(--pierre);font:800 13px var(--titre);color:var(--nuit);padding:9px 14px;text-transform:uppercase;letter-spacing:.4px}
+  .recap dl{display:grid;grid-template-columns:minmax(0,42%) minmax(0,1fr);gap:6px 12px;padding:12px 14px;font-size:14.5px}
+  .recap dt{color:var(--gris)}.recap dd{font-weight:600;color:var(--nuit);overflow-wrap:anywhere}
+  .recap .mod{float:right;font:700 12px var(--titre);color:var(--vert);background:none;border:0;cursor:pointer;text-transform:none;letter-spacing:0}
+  .numresa{display:flex;justify-content:space-between;align-items:center;background:var(--nuit);color:#fff;border-radius:14px;padding:12px 16px;margin-bottom:14px}
+  .numresa b{font:800 18px var(--titre);letter-spacing:.5px}
+  .atteste{display:flex;gap:10px;align-items:flex-start;font-size:14.5px;margin:6px 0 14px}.atteste input{width:20px!important;height:20px!important;min-height:0!important;margin-top:2px}
   .resa textarea{width:100%;min-height:80px;padding:12px 14px;border:1.5px solid var(--bord);border-radius:14px;font-size:16px;background:#fff}
   @media(max-width:520px){.modale{padding:0;align-items:flex-end}.modale-boite{border-radius:24px 24px 0 0;max-height:94vh}.modale-actions .btn{flex:1 1 100%}}
 </style>
@@ -976,9 +993,9 @@ function fermerModale(){ document.getElementById("modale").classList.remove("ouv
    autres locations (appartements, duplex, villas, immeubles) = Classique 10 000 ; visite pour un achat = 15 000 ;
    Premium = tarif du bien + 5 000 (véhicule, priorité, plus d'offres). */
 const PAIEMENT = {
-  momo:  {nom:"MTN Mobile Money", numero:"683 95 97 27", code:"*126#"},
-  om:    {nom:"Orange Money",     numero:"695 14 51 69", code:"#150#"},
-  banque:{nom:"Virement bancaire", banque:"Afriland First Bank"}
+  momo:  {nom:"MTN Mobile Money", numero:"683 95 97 27", code:"*126#", badge:'<i class="op momo">MoMo</i>'},
+  om:    {nom:"Orange Money",     numero:"695 14 51 69", code:"#150#", badge:'<i class="op om">OM</i>'},
+  banque:{nom:"Virement bancaire", banque:"Afriland First Bank", badge:'<i class="op banque">BANK</i>'}
 };
 const PREMIUM_EN_PLUS = 5000;
 function formuleDe(b, pour){
@@ -988,10 +1005,43 @@ function formuleDe(b, pour){
   return {nom:"Classique", prix:10000, txt:"Appartements, duplex, villas et immeubles"};
 }
 const R = {};
+/* N° de réservation lisible : RV-AAMMJJ-XXXX */
+function numeroResa(){ const d = new Date(), p = (n) => String(n).padStart(2,"0");
+  return `RV-${String(d.getFullYear()).slice(2)}${p(d.getMonth()+1)}${p(d.getDate())}-${Math.random().toString(36).slice(2,6).toUpperCase()}`; }
+/* Contenu de la fiche : [titre, lignes, étape à modifier] */
+function recapitulatif(){
+  const b = R.b, f = formuleDe(b, R.pour), achat = R.pour === "achat";
+  const nomContrat = R.contratNom === "moi" ? R.nom : R.raison + (R.contratNom === "societe" ? " (entreprise)" : "");
+  const jma = (d) => d ? d.split("-").reverse().join("/") : "";
+  return [
+    ["Le bien", [["Bien", b.titre||b.type_bien], ["Référence", b.reference||"—"], ["Lieu", [b.quartier,b.ville].filter(Boolean).join(", ")], ["Prix", prixTexte(b)]], 1],
+    ["La visite", [["Pour", achat?"Un achat":"Une location"], ["Date", jma(R.date)], ["Moment", R.creneau], ["Personnes", R.personnes]], 1],
+    ["Vos coordonnées", [["Nom", R.nom], ["Téléphone", R.tel], ...(R.email?[["E-mail", R.email]]:[]), ["Profil", R.profil]], 1],
+    ["Votre projet", [["Contrat", R.usage], ["Libellé au nom de", nomContrat], [achat?"Paiement envisagé":"Paiement du loyer", R.rythme], ...(R.entree?[[achat?"Achat vers":"Entrée souhaitée", jma(R.entree)]]:[]), ...(R.msg?[["Précisions", R.msg]]:[])], 2],
+    ["Frais de visite", [["Formule", R.premium?"Premium":f.nom], ["Montant", fcfa(montant())], ["Paiement", PAIEMENT[R.moyen].nom]], 3],
+  ];
+}
+/* Fiche imprimable / enregistrable en PDF */
+function imprimerFiche(){
+  const w = window.open("", "_blank"); if(!w) return;
+  const blocs = recapitulatif().map(([t, l]) => `<h2>${esc(t)}</h2><table>${l.map(([k,v])=>`<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join("")}</table>`).join("");
+  w.document.write(`<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Fiche de réservation ${esc(R.num)}</title><style>
+    body{font:14px/1.45 Arial,sans-serif;color:#121719;max-width:720px;margin:24px auto;padding:0 18px}
+    header{display:flex;align-items:center;gap:14px;border-bottom:3px solid #4caf3a;padding-bottom:12px}header img{width:60px;height:60px}
+    h1{font-size:20px;margin:0}.num{margin:14px 0;background:#121719;color:#fff;padding:10px 14px;border-radius:8px;font-weight:bold}
+    h2{font-size:13px;text-transform:uppercase;letter-spacing:.5px;color:#4caf3a;margin:18px 0 6px}table{width:100%;border-collapse:collapse}
+    th{text-align:left;color:#5b666b;font-weight:normal;width:40%;padding:5px 0;border-bottom:1px solid #eee}td{padding:5px 0;border-bottom:1px solid #eee;font-weight:bold}
+    footer{margin-top:24px;font-size:12px;color:#5b666b}@media print{button{display:none}}</style></head><body>
+    <header><img src="${location.origin}/logo.png" alt=""><div><h1>FDO Immobilier et BTP SARL</h1>Fiche de réservation de visite</div></header>
+    <div class="num">N° ${esc(R.num)} · établie le ${new Date().toLocaleDateString("fr-FR")}</div>${blocs}
+    <footer>La visite est confirmée par notre équipe dès réception du paiement des frais de visite.<br>WhatsApp +237 695 14 51 69 · Tél. +237 683 95 97 27 · fdocontactus@gmail.com</footer>
+    <p><button onclick="print()">Imprimer / enregistrer en PDF</button></p></body></html>`);
+  w.document.close(); setTimeout(() => { try{ w.print(); }catch(e){} }, 400);
+}
 function ouvrirResa(i){
   const b = BIENS[i]; if(!b) return;
   Object.assign(R, {b, i, etape:1, nom:"", tel:"", email:"", profil:"Salarié(e)", personnes:"1", date:"", creneau:"Matin (8h – 12h)", pour: b.transaction==="vente" ? "achat" : "location",
-    usage:"", contratNom:"moi", raison:"", rythme:"", entree:"", msg:"", premium:false, moyen:"momo", ref:"", envoye:false});
+    usage:"", contratNom:"moi", raison:"", rythme:"", entree:"", msg:"", premium:false, moyen:"momo", ref:"", envoye:false, num:"", atteste:false});
   fermerModale(); document.getElementById("resa").classList.add("ouverte"); document.body.style.overflow="hidden"; dessinerResa();
 }
 function fermerResa(){
@@ -1006,7 +1056,7 @@ function fermerResa(){
 function montant(){ const f = formuleDe(R.b, R.pour); return f.prix + (R.premium ? PREMIUM_EN_PLUS : 0); }
 function dessinerResa(){
   const c = document.getElementById("r-corps"), b = R.b, f = formuleDe(b, R.pour);
-  const barre = `<div class="etapes-resa">${[1,2,3,4].map(k=>`<i class="${k<=R.etape?"on":""}"></i>`).join("")}</div>`;
+  const barre = `<div class="etapes-resa">${[1,2,3,4,5].map(k=>`<i class="${k<=R.etape?"on":""}"></i>`).join("")}</div>`;
   const titreBien = `<p class="mu">${esc(b.titre||b.type_bien)} · ${esc([b.quartier,b.ville].filter(Boolean).join(", "))}${b.reference?` · Réf. ${esc(b.reference)}`:""}</p>`;
   if(R.etape===1){
     const auj = new Date(); auj.setMinutes(auj.getMinutes()-auj.getTimezoneOffset());
@@ -1067,30 +1117,45 @@ function dessinerResa(){
         <label><input type="radio" name="fm" value="1"${R.premium?" checked":""}><span><b>Premium</b><small>Déplacement en véhicule avec votre agent, prise en charge prioritaire, plus d'offres proposées selon vos critères</small></span><span class="px">${fcfa(f.prix + PREMIUM_EN_PLUS)}</span></label>
       </div>
       <div class="champ"><label>Moyen de paiement</label><div class="choix">
-        ${Object.entries(PAIEMENT).map(([k,m])=>`<label><input type="radio" name="mp" value="${k}"${R.moyen===k?" checked":""}><span><b>${m.nom}</b><small>${k==="banque"?esc(m.banque):"Paiement depuis votre téléphone"}</small></span></label>`).join("")}
+        ${Object.entries(PAIEMENT).map(([k,m])=>`<label><input type="radio" name="mp" value="${k}"${R.moyen===k?" checked":""}>${m.badge}<span><b>${m.nom}</b><small>${k==="banque"?esc(m.banque):"Paiement depuis votre téléphone"}</small></span></label>`).join("")}
       </div></div>
-      <div class="actions"><button class="btn btn-ligne" id="r-prec">← Retour</button><button class="btn btn-vert" id="r-suiv">Payer et confirmer →</button></div>`;
+      <div class="actions"><button class="btn btn-ligne" id="r-prec">← Retour</button><button class="btn btn-vert" id="r-suiv">Voir le récapitulatif →</button></div>`;
     c.querySelectorAll('input[name="fm"]').forEach(x => x.onchange = () => { R.premium = x.value==="1"; });
     c.querySelectorAll('input[name="mp"]').forEach(x => x.onchange = () => { R.moyen = x.value; });
     document.getElementById("r-prec").onclick = () => { R.etape = 2; dessinerResa(); };
     document.getElementById("r-suiv").onclick = () => { R.etape = 4; dessinerResa(); };
+  } else if(R.etape===4){
+    // Fiche récapitulative : tout vérifier avant de payer
+    if(!R.num) R.num = numeroResa();
+    c.innerHTML = barre + `<h3 id="r-titre">Récapitulatif de votre réservation</h3>` +
+      `<div class="numresa"><span>N° de réservation</span><b>${esc(R.num)}</b></div>` +
+      recapitulatif().map(([titre, lignes, etape]) => `<div class="recap"><h4>${esc(titre)}<button type="button" class="mod" data-e="${etape}">Modifier</button></h4><dl>${lignes.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl></div>`).join("") +
+      `<label class="atteste"><input type="checkbox" id="r-att"${R.atteste?" checked":""}><span>J'atteste que ces informations sont exactes et je réserve cette visite.</span></label>
+       <p class="err" id="r-err"></p>
+       <div class="actions"><button class="btn btn-ligne" id="r-fiche" type="button">Télécharger ma fiche</button><button class="btn btn-vert" id="r-suiv">Valider et payer →</button></div>`;
+    c.querySelectorAll(".mod").forEach(x => x.onclick = () => { R.etape = +x.dataset.e; dessinerResa(); });
+    document.getElementById("r-att").onchange = (e) => R.atteste = e.target.checked;
+    document.getElementById("r-fiche").onclick = imprimerFiche;
+    document.getElementById("r-suiv").onclick = () => {
+      if(!R.atteste) return document.getElementById("r-err").textContent = "Cochez la case pour confirmer que les informations sont exactes.";
+      R.etape = 5; dessinerResa(); };
   } else {
     const m = PAIEMENT[R.moyen], total = montant();
     const instr = R.moyen==="banque"
       ? `<p>Effectuez un virement de <b>${fcfa(total)}</b> à l'ordre de <b>FDO Immobilier et BTP SARL</b> chez <b>${esc(m.banque)}</b>.</p><p style="margin-top:8px">Les coordonnées bancaires complètes vous sont envoyées sur WhatsApp dès que vous confirmez ci-dessous.</p>`
       : `<p>Envoyez <b>${fcfa(total)}</b> par <b>${m.nom}</b> au numéro :</p><p style="margin:6px 0"><b class="num">${m.numero}</b></p><p>Depuis votre téléphone, composez <a href="tel:${encodeURIComponent(m.code)}" style="font-weight:800;color:var(--vert)">${m.code}</a> puis suivez les étapes « transfert » ou « paiement ». Vérifiez le nom du bénéficiaire avant de valider.</p>`;
-    c.innerHTML = barre + `<h3 id="r-titre">Paiement des frais de visite</h3>` + titreBien +
+    c.innerHTML = barre + `<h3 id="r-titre" style="display:flex;align-items:center;gap:12px">${m.badge}Paiement des frais de visite</h3>` + titreBien + `<div class="numresa"><span>N° de réservation</span><b>${esc(R.num)}</b></div>` +
       `<div class="total"><span>${esc(R.premium ? "Premium" : f.nom)} · ${esc(R.date.split("-").reverse().join("/"))}</span><b>${fcfa(total)}</b></div>
        <div class="instr">${instr}</div>
        ${R.moyen==="banque"?"":`<div class="champ"><label for="r-ref">Référence de la transaction (facultatif)</label><input id="r-ref" placeholder="Reçue par SMS après le paiement" value="${esc(R.ref)}"></div>`}
        <div class="actions"><button class="btn btn-ligne" id="r-prec">← Retour</button><button class="btn btn-wa" id="r-ok">Confirmer ma réservation sur WhatsApp</button></div>
        <p class="mu" style="margin-top:14px;font-size:13.5px">Votre visite est confirmée par notre équipe dès réception du paiement.</p>`;
-    document.getElementById("r-prec").onclick = () => { R.etape = 3; dessinerResa(); };
+    document.getElementById("r-prec").onclick = () => { R.etape = 4; dessinerResa(); };
     document.getElementById("r-ok").onclick = () => {
       R.ref = (document.getElementById("r-ref")?.value || "").trim();
       const nomContrat = R.contratNom === "moi" ? R.nom : R.raison + (R.contratNom === "societe" ? " (entreprise)" : "");
       const entree = R.entree ? (R.pour==="achat" ? R.entree.split("-").reverse().join("/") : R.entree.split("-").reverse().join("/")) : "";
-      const txt = `Bonjour FDO Immobilier, je réserve une visite.\n\n*Bien* : ${b.titre||b.type_bien}${b.reference?` (réf. ${b.reference})`:""}\nLieu : ${[b.quartier,b.ville].filter(Boolean).join(", ")}\nPour : ${R.pour==="achat"?"un achat":"une location"}\nDate de visite souhaitée : ${R.date.split("-").reverse().join("/")} · ${R.creneau} · ${R.personnes} personne(s)\n\n*Mon projet*\nContrat : ${R.usage}\nContrat libellé au nom de : ${nomContrat}\n${R.pour==="achat"?"Paiement envisagé":"Paiement du loyer"} : ${R.rythme}${entree?`\n${R.pour==="achat"?"Achat vers":"Entrée souhaitée le"} : ${entree}`:""}${R.msg?`\nPrécisions : ${R.msg}`:""}\n\n*Frais de visite*\nFormule : ${R.premium?"Premium":f.nom} · ${fcfa(total)}\nPaiement : ${m.nom}${R.ref?` · réf. ${R.ref}`:(R.moyen==="banque"?" · merci de m'envoyer les coordonnées bancaires":"")}\n\n*Mes coordonnées*\nNom : ${R.nom}\nTéléphone : ${R.tel}${R.email?`\nE-mail : ${R.email}`:""}\nProfil : ${R.profil}`;
+      const txt = `Bonjour FDO Immobilier, je réserve une visite.\n*N° de réservation : ${R.num}*\n\n*Bien* : ${b.titre||b.type_bien}${b.reference?` (réf. ${b.reference})`:""}\nLieu : ${[b.quartier,b.ville].filter(Boolean).join(", ")}\nPour : ${R.pour==="achat"?"un achat":"une location"}\nDate de visite souhaitée : ${R.date.split("-").reverse().join("/")} · ${R.creneau} · ${R.personnes} personne(s)\n\n*Mon projet*\nContrat : ${R.usage}\nContrat libellé au nom de : ${nomContrat}\n${R.pour==="achat"?"Paiement envisagé":"Paiement du loyer"} : ${R.rythme}${entree?`\n${R.pour==="achat"?"Achat vers":"Entrée souhaitée le"} : ${entree}`:""}${R.msg?`\nPrécisions : ${R.msg}`:""}\n\n*Frais de visite*\nFormule : ${R.premium?"Premium":f.nom} · ${fcfa(total)}\nPaiement : ${m.nom}${R.ref?` · réf. ${R.ref}`:(R.moyen==="banque"?" · merci de m'envoyer les coordonnées bancaires":"")}\n\n*Mes coordonnées*\nNom : ${R.nom}\nTéléphone : ${R.tel}${R.email?`\nE-mail : ${R.email}`:""}\nProfil : ${R.profil}`;
       R.envoye = true;
       window.open(waLien(txt), "_blank");
     };
