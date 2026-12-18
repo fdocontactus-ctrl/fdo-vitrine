@@ -411,24 +411,42 @@
   .formule .btn{margin-top:auto}
   .paie{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;margin-top:30px;color:var(--gris);font-size:14.5px}
   .paie span{background:var(--pierre);border:1px solid var(--bord);border-radius:999px;padding:7px 14px;font-weight:700;color:var(--nuit)}
+  .formule .slogan{margin-top:-8px;font-size:14.5px;font-style:italic;color:var(--vert)}
+  .formule.top .slogan{color:var(--vert-vif)}
+  .formule .usd{margin-top:-8px;font:700 15px var(--titre);color:var(--gris)}
+  .formule.top .usd{color:#aab4b8}
+  .formule .totaux{width:100%;border-collapse:collapse;font-size:14px}
+  .formule .totaux td{padding:7px 0;border-bottom:1px solid rgba(255,255,255,.12)}
+  .formule .totaux td:last-child{text-align:right;font-weight:800;white-space:nowrap}
+  .formule .totaux small{display:block;font-weight:600;color:#aab4b8}
+  .note-taux{text-align:center;margin-top:14px;color:var(--gris);font-size:13.5px}
   @media(max-width:960px){.formules{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section id="formules">
   <div class="c">
     <div class="tete"><div><div class="sur rv">Visites</div><h2 class="rv d1">Nos formules de visite</h2></div>
-      <p class="chapo rv d2">Un bien vous intéresse ? Réservez votre visite en ligne, choisissez votre formule et réglez les frais par Mobile Money ou virement.</p></div>
+      <p class="chapo rv d2">Un bien vous intéresse ? Choisissez la formule adaptée à votre projet, réservez votre visite en ligne et réglez les frais par Mobile Money ou virement. Prix en francs CFA, avec leur équivalent en dollars pour nos clients de la diaspora.</p></div>
     <div class="formules">
-      <div class="formule rv"><h3>Économique</h3><div class="tarif">5 000 <small>FCFA / visite</small></div><p class="pour">Chambres, studios et appartements à louer à moins de 100 000 FCFA par mois.</p>
-        <ul><li>Visite accompagnée par un agent FDO</li><li>Rendez-vous fixé selon vos disponibilités</li><li>Réservation et paiement depuis votre téléphone</li></ul>
+      <div class="formule rv"><h3>Économique</h3><p class="slogan">L'essentiel pour se loger</p>
+        <div class="tarif">5 000 <small>FCFA / visite</small></div><div class="usd">≈ 9 USD</div>
+        <p class="pour"><b>Pour :</b> étudiants, jeunes actifs, petits budgets. Chambres, studios et appartements à louer à moins de 100 000 FCFA par mois.</p>
+        <ul><li>Visite accompagnée par un agent FDO</li><li>Présentation du bien et des conditions du bailleur (loyer, caution, avance)</li><li>Rendez-vous fixé selon vos disponibilités</li><li>Réservation et paiement depuis votre téléphone</li></ul>
         <a class="btn btn-ligne" href="#biens">Choisir un bien</a></div>
-      <div class="formule rv d1"><h3>Classique</h3><div class="tarif">10 000 <small>FCFA / visite · location</small></div><div class="tarif" style="font-size:clamp(22px,2.4vw,28px)">15 000 <small>FCFA / visite · achat</small></div><p class="pour">Appartements à 100 000 FCFA par mois et plus, duplex, villas, immeubles, et toutes les visites en vue d'un achat.</p>
-        <ul><li>Visite accompagnée par un agent FDO</li><li>Présentation détaillée du bien et de ses conditions</li><li>Réservation et paiement depuis votre téléphone</li></ul>
+      <div class="formule rv d1"><h3>Classique</h3><p class="slogan">Le confort de choisir sereinement</p>
+        <div class="tarif">10 000 <small>FCFA / visite · location</small></div><div class="usd">≈ 18 USD</div>
+        <div class="tarif" style="font-size:clamp(22px,2.4vw,28px)">dès 15 000 <small>FCFA / visite · achat</small></div><div class="usd">≈ 26 USD</div>
+        <p class="pour"><b>Pour :</b> familles, cadres, entreprises et acheteurs. Appartements à 100 000 FCFA par mois et plus, duplex, villas, immeubles, et toutes les visites en vue d'un achat.</p>
+        <ul><li>Visite accompagnée par un agent FDO</li><li>Présentation détaillée du bien et de ses conditions</li><li>Pour un achat : tarif selon la valeur et la distance du bien</li><li>Réservation et paiement depuis votre téléphone</li></ul>
         <a class="btn btn-ligne" href="#biens">Choisir un bien</a></div>
-      <div class="formule top rv d2"><span class="ruban">Le plus confortable</span><h3>Premium</h3><div class="tarif">+5 000 <small style="color:#aab4b8">FCFA</small></div><p class="pour">En plus de la formule du bien : soit 10 000, 15 000 ou 20 000 FCFA par visite.</p>
+      <div class="formule top rv d2"><span class="ruban">Le plus confortable</span><h3>Premium</h3><p class="slogan">Le service prioritaire</p>
+        <div class="tarif">+5 000 <small style="color:#aab4b8">FCFA</small></div><div class="usd">≈ +9 USD</div>
+        <p class="pour"><b>Pour :</b> clients pressés, cadres, diaspora en séjour au Cameroun. S'ajoute à la formule du bien :</p>
+        <table class="totaux"><tr><td>Économique + Premium</td><td>10 000 FCFA <small>≈ 18 USD</small></td></tr><tr><td>Classique location + Premium</td><td>15 000 FCFA <small>≈ 26 USD</small></td></tr><tr><td>Classique achat + Premium</td><td>dès 20 000 FCFA <small>≈ 35 USD</small></td></tr></table>
         <ul><li>Déplacement en véhicule avec votre agent</li><li>Prise en charge prioritaire</li><li>Plus d'offres proposées selon vos critères</li></ul>
         <a class="btn btn-vert" href="#biens">Choisir un bien</a></div>
     </div>
     <div class="paie rv">Paiement accepté : <span><i class="op momo petit">MoMo</i>MTN Mobile Money</span><span><i class="op om petit">OM</i>Orange Money</span><span><i class="op banque petit">BANK</i>Virement bancaire</span></div>
+    <p class="note-taux rv">Les frais de visite se règlent en FCFA avant le rendez-vous et ne s'imputent pas sur le loyer ni sur le prix d'achat. Équivalents en dollars donnés à titre indicatif (1 USD ≈ 570 FCFA), arrondis au dollar.</p>
   </div>
 </section>
 
@@ -736,6 +754,10 @@ let MODE_EXEMPLE = false;
 const waLien = (texte) => `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(texte||"Bonjour FDO Immobilier, j'aimerais avoir des informations.")}`;
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fcfa = (n) => n ? Number(n).toLocaleString("fr-FR").replace(/\u202f| /g," ") + " FCFA" : "Prix sur demande";
+// Équivalent indicatif en dollars pour la diaspora (taux de référence revu chaque trimestre)
+const TAUX_USD = 570;
+const usd = (n) => n ? "≈ " + Math.round(Number(n) / TAUX_USD).toLocaleString("fr-FR").replace(/\u202f| /g," ") + " USD" : "";
+const fcfaUsd = (n) => n ? `${fcfa(n)} (${usd(n)})` : fcfa(n);
 const ICO = {
   terrain:'<path d="M3 7l6-3 6 3 6-3v13l-6 3-6-3-6 3z"/><path d="M9 4v13M15 7v13"/>',
   appartement:'<path d="M4 21V4h11v17M15 9h5v12M8 8h3M8 12h3M8 16h3"/>',
@@ -1031,7 +1053,7 @@ function recapitulatif(){
     ["La visite", [["Pour", achat?"Un achat":"Une location"], ["Date", jma(R.date)], ["Moment", R.creneau], ["Personnes", R.personnes]], 1],
     ["Vos coordonnées", [["Nom", R.nom], ["Téléphone", R.tel], ...(R.email?[["E-mail", R.email]]:[]), ["Profil", R.profil]], 1],
     ["Votre projet", [["Contrat", R.usage], ["Libellé au nom de", nomContrat], [achat?"Paiement envisagé":"Paiement du loyer", R.rythme], ...(R.entree?[[achat?"Achat vers":"Entrée souhaitée", jma(R.entree)]]:[]), ...(R.msg?[["Précisions", R.msg]]:[])], 2],
-    ["Frais de visite", [["Formule", R.premium?"Premium":f.nom], ["Montant", fcfa(montant())], ["Paiement", PAIEMENT[R.moyen].nom]], 3],
+    ["Frais de visite", [["Formule", R.premium?"Premium":f.nom], ["Montant", fcfaUsd(montant())], ["Paiement", PAIEMENT[R.moyen].nom]], 3],
   ];
 }
 /* Fiche imprimable / enregistrable en PDF */
@@ -1126,8 +1148,8 @@ function dessinerResa(){
   } else if(R.etape===3){
     c.innerHTML = barre + `<h3 id="r-titre">Votre formule</h3>` + titreBien +
       `<div class="choix">
-        <label><input type="radio" name="fm" value="0"${R.premium?"":" checked"}><span><b>${esc(f.nom)}</b><small>${esc(f.txt)} · visite accompagnée par un agent FDO</small></span><span class="px">${fcfa(f.prix)}</span></label>
-        <label><input type="radio" name="fm" value="1"${R.premium?" checked":""}><span><b>Premium</b><small>Déplacement en véhicule avec votre agent, prise en charge prioritaire, plus d'offres proposées selon vos critères</small></span><span class="px">${fcfa(f.prix + PREMIUM_EN_PLUS)}</span></label>
+        <label><input type="radio" name="fm" value="0"${R.premium?"":" checked"}><span><b>${esc(f.nom)}</b><small>${esc(f.txt)} · visite accompagnée par un agent FDO</small></span><span class="px">${fcfa(f.prix)}<small style="display:block;font-size:12px;font-weight:600;opacity:.7">${usd(f.prix)}</small></span></label>
+        <label><input type="radio" name="fm" value="1"${R.premium?" checked":""}><span><b>Premium</b><small>Déplacement en véhicule avec votre agent, prise en charge prioritaire, plus d'offres proposées selon vos critères</small></span><span class="px">${fcfa(f.prix + PREMIUM_EN_PLUS)}<small style="display:block;font-size:12px;font-weight:600;opacity:.7">${usd(f.prix + PREMIUM_EN_PLUS)}</small></span></label>
       </div>
       <div class="champ"><label>Moyen de paiement</label><div class="choix">
         ${Object.entries(PAIEMENT).map(([k,m])=>`<label><input type="radio" name="mp" value="${k}"${R.moyen===k?" checked":""}>${m.badge}<span><b>${m.nom}</b><small>${k==="banque"?esc(m.banque):"Paiement depuis votre téléphone"}</small></span></label>`).join("")}
@@ -1158,7 +1180,7 @@ function dessinerResa(){
       ? `<p>Effectuez un virement de <b>${fcfa(total)}</b> à l'ordre de <b>FDO Immobilier et BTP SARL</b> chez <b>${esc(m.banque)}</b>.</p><p style="margin-top:8px">Les coordonnées bancaires complètes vous sont envoyées sur WhatsApp dès que vous confirmez ci-dessous.</p>`
       : `<p>Envoyez <b>${fcfa(total)}</b> par <b>${m.nom}</b> au numéro :</p><p style="margin:6px 0"><b class="num">${m.numero}</b></p><p>Depuis votre téléphone, composez <a href="tel:${encodeURIComponent(m.code)}" style="font-weight:800;color:var(--vert)">${m.code}</a> puis suivez les étapes « transfert » ou « paiement ». Vérifiez le nom du bénéficiaire avant de valider.</p>`;
     c.innerHTML = barre + `<h3 id="r-titre" style="display:flex;align-items:center;gap:12px">${m.badge}Paiement des frais de visite</h3>` + titreBien + `<div class="numresa"><span>N° de réservation</span><b>${esc(R.num)}</b></div>` +
-      `<div class="total"><span>${esc(R.premium ? "Premium" : f.nom)} · ${esc(R.date.split("-").reverse().join("/"))}</span><b>${fcfa(total)}</b></div>
+      `<div class="total"><span>${esc(R.premium ? "Premium" : f.nom)} · ${esc(R.date.split("-").reverse().join("/"))}</span><b>${fcfa(total)}<small style="display:block;font-size:13px;font-weight:600;opacity:.75">${usd(total)}</small></b></div>
        <div class="instr">${instr}</div>
        ${R.moyen==="banque"?"":`<div class="champ"><label for="r-ref">Référence de la transaction (facultatif)</label><input id="r-ref" placeholder="Reçue par SMS après le paiement" value="${esc(R.ref)}"></div>`}
        <div class="actions"><button class="btn btn-ligne" id="r-prec">← Retour</button><button class="btn btn-wa" id="r-ok">Confirmer ma réservation sur WhatsApp</button></div>
@@ -1168,7 +1190,7 @@ function dessinerResa(){
       R.ref = (document.getElementById("r-ref")?.value || "").trim();
       const nomContrat = R.contratNom === "moi" ? R.nom : R.raison + (R.contratNom === "societe" ? " (entreprise)" : "");
       const entree = R.entree ? (R.pour==="achat" ? R.entree.split("-").reverse().join("/") : R.entree.split("-").reverse().join("/")) : "";
-      const txt = `Bonjour FDO Immobilier, je réserve une visite.\n*N° de réservation : ${R.num}*\n\n*Bien* : ${b.titre||b.type_bien}${b.reference?` (réf. ${b.reference})`:""}\nLieu : ${[b.quartier,b.ville].filter(Boolean).join(", ")}\nPour : ${R.pour==="achat"?"un achat":"une location"}\nDate de visite souhaitée : ${R.date.split("-").reverse().join("/")} · ${R.creneau} · ${R.personnes} personne(s)\n\n*Mon projet*\nContrat : ${R.usage}\nContrat libellé au nom de : ${nomContrat}\n${R.pour==="achat"?"Paiement envisagé":"Paiement du loyer"} : ${R.rythme}${entree?`\n${R.pour==="achat"?"Achat vers":"Entrée souhaitée le"} : ${entree}`:""}${R.msg?`\nPrécisions : ${R.msg}`:""}\n\n*Frais de visite*\nFormule : ${R.premium?"Premium":f.nom} · ${fcfa(total)}\nPaiement : ${m.nom}${R.ref?` · réf. ${R.ref}`:(R.moyen==="banque"?" · merci de m'envoyer les coordonnées bancaires":"")}\n\n*Mes coordonnées*\nNom : ${R.nom}\nTéléphone : ${R.tel}${R.email?`\nE-mail : ${R.email}`:""}\nProfil : ${R.profil}`;
+      const txt = `Bonjour FDO Immobilier, je réserve une visite.\n*N° de réservation : ${R.num}*\n\n*Bien* : ${b.titre||b.type_bien}${b.reference?` (réf. ${b.reference})`:""}\nLieu : ${[b.quartier,b.ville].filter(Boolean).join(", ")}\nPour : ${R.pour==="achat"?"un achat":"une location"}\nDate de visite souhaitée : ${R.date.split("-").reverse().join("/")} · ${R.creneau} · ${R.personnes} personne(s)\n\n*Mon projet*\nContrat : ${R.usage}\nContrat libellé au nom de : ${nomContrat}\n${R.pour==="achat"?"Paiement envisagé":"Paiement du loyer"} : ${R.rythme}${entree?`\n${R.pour==="achat"?"Achat vers":"Entrée souhaitée le"} : ${entree}`:""}${R.msg?`\nPrécisions : ${R.msg}`:""}\n\n*Frais de visite*\nFormule : ${R.premium?"Premium":f.nom} · ${fcfaUsd(total)}\nPaiement : ${m.nom}${R.ref?` · réf. ${R.ref}`:(R.moyen==="banque"?" · merci de m'envoyer les coordonnées bancaires":"")}\n\n*Mes coordonnées*\nNom : ${R.nom}\nTéléphone : ${R.tel}${R.email?`\nE-mail : ${R.email}`:""}\nProfil : ${R.profil}`;
       R.envoye = true;
       window.open(waLien(txt), "_blank");
     };
@@ -1197,7 +1219,7 @@ function afficherFormations(){
   if(FORMATIONS.length){
     g.innerHTML = FORMATIONS.map((t,k) => `<article class="fcarte"><div class="dom">${esc(t.domain)}</div><h3>${esc(t.title)}</h3>${t.description?`<p>${esc(String(t.description).slice(0,220))}${String(t.description).length>220?"…":""}</p>`:""}
       <div class="infos"><span>${esc(FORMAT_TXT[t.format]||"")}</span>${t.duration?`<span>${esc(t.duration)}</span>`:""}${t.next_session?`<span>Prochaine session : ${esc(String(t.next_session).split("-").reverse().join("/"))}</span>`:""}${t.places?`<span>${esc(t.places)} places</span>`:""}</div>
-      <div class="pied-f"><b>${t.price?fcfa(t.price):"Gratuit"}</b><button type="button" class="btn btn-vert" data-f="${k}">S'inscrire</button></div></article>`).join("");
+      <div class="pied-f"><b>${t.price?fcfa(t.price):"Gratuit"}${t.price?`<small style="display:block;font-size:13px;font-weight:600;color:#aab4b8">${usd(t.price)}</small>`:""}</b><button type="button" class="btn btn-vert" data-f="${k}">S'inscrire</button></div></article>`).join("");
   } else {
     g.innerHTML = METIERS_FORMATION.map(([m,d]) => `<article class="fcarte"><div class="dom">Métier</div><h3>${esc(m)}</h3><p>${esc(d)}</p>
       <div class="pied-f"><span style="color:#aab4b8;font-size:14px">Programme et dates sur demande</span><a class="btn btn-clair" target="_blank" rel="noopener" href="${waLien(`Bonjour FDO Immobilier, je souhaite recevoir le programme et les prochaines dates de la formation « ${m} ».`)}">Demander le programme</a></div></article>`).join("");
