@@ -743,11 +743,11 @@ const ICO = {
   commerce:'<path d="M3 9l2-5h14l2 5M4 9v12h16V9M9 21v-6h6v6"/>',
   maison:'<path d="M3 11 12 4l9 7M5 10v10h14V10M10 20v-5h4v5"/>'
 };
-const icone = (t) => { const k=(t||"").toLowerCase(); const d = ICO[k] || (/(local|commerce|magasin|boutique|entrep|salle)/.test(k)?ICO.commerce:/(appart|studio|immeuble|bureau|chambre)/.test(k)?ICO.appartement:/terrain/.test(k)?ICO.terrain:ICO.maison);
+const icone = (t) => { const k=(t||"").toLowerCase(); const d = ICO[k] || (/(local|commerce|magasin|boutique|entrep|salle)/.test(k)?ICO.commerce:/(appart|studio|immeuble|bureau|chambre)/.test(k)?ICO.appartement:/(terrain|lotissement)/.test(k)?ICO.terrain:ICO.maison);
   return `<svg class="ph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`; };
 const photosDe = (b) => Array.isArray(b.photos) ? b.photos.filter(Boolean) : (b.photos ? String(b.photos).split(",").map(s=>s.trim()).filter(Boolean) : (b.photo_url ? [b.photo_url] : []));
 
-const CATEGORIES = {chambre:"Chambre",studio:"Studio",appartement:"Appartement",duplex:"Duplex",triplex:"Triplex",maison:"Maison",villa:"Villa",immeuble:"Immeuble",terrain:"Terrain",bureau:"Bureau",commerce:"Espace commercial",entrepot:"Entrepôt / magasin",salle_fete:"Salle de fête"};
+const CATEGORIES = {chambre:"Chambre",studio:"Studio",appartement:"Appartement",appartement_meuble:"Appartement meublé",duplex:"Duplex",triplex:"Triplex",maison:"Maison",villa:"Villa",immeuble:"Immeuble",terrain:"Terrain",lotissement:"Lotissement",bureau:"Bureau",commerce:"Espace commercial",entrepot:"Entrepôt / magasin",salle_fete:"Salle de fête"};
 const urlPhoto = (p) => !p ? "" : /^https?:\/\//.test(p) ? p :
   `${SUPABASE_URL}/storage/v1/object/public/${BUCKET_PHOTOS}/${String(p).replace(/^\/+/,"").replace(new RegExp("^" + BUCKET_PHOTOS + "/"),"")}`;
 
@@ -811,7 +811,7 @@ const libelleTransaction = (t) => t==="location" ? "À louer" : t==="vente_locat
 
 /* Quartiers connus par ville (mêmes listes que FDO Gestion), complétés par ceux des biens en ligne */
 const QUARTIERS = {"Yaoundé":["Ahala","Awae","Bastos","Biteng","Biyem-Assi","Briqueterie","Centre-ville","Dakar","Damas","Efoulan","Ekié","Ekounou","Elig-Edzoa","Elig-Essono","Emana","Emombo","Essos","Etoa-Meki","Etoudi","Golf","Kondengui","Madagascar","Mballa II","Melen","Mendong","Messa","Messamendongo","Messassi","Mfandena","Mimboman","Mokolo","Mvan","Mvé I (Essabi)","Mvog-Ada","Mvog-Atangana Mballa","Mvog-Mbi","Mvolyé","Ngoa-Ekellé","Ngousso","Nkolbisson","Nkoldongo","Nkolmesseng","Nkomkana","Nkomo","Nkozoa","Nlongkak","Nsam","Nsimalen","Obili","Odza","Olembé","Omnisport","Oyom-Abang","Santa Barbara","Simbock","Tsinga"],"Douala":["Akwa","Ange Raphaël","Bali","Bassa","Bépanda","Bonabéri","Bonamoussadi","Bonanjo","Bonapriso","Cité des Palmiers","Deïdo","Denver","Japoma","Kotto","Logbessou","Logpom","Makepe","Ndogbong","Ndogpassi","Ndokoti","New-Bell","Nyalla","PK8","PK10","PK12","PK14","Village","Yassa"],"Kribi":["Afan-Mabé","Bongahélé","Centre-ville","Dombé","Grand Batanga","Lolabé","Londji","Mpalla","Ngoyé"],"Bafoussam":["Banengo","Centre-ville","Djeleng","Famla","Kamkop","Kouogouo","Ndiengdam","Tamdja","Tougang"],"Garoua":["Bibémiré","Centre-ville","Djamboutou","Kollere","Laindé","Marouaré","Poumpoumré","Roumdé Adjia","Yelwa"],"Bamenda":["Bayelle","Commercial Avenue","Mankon","Mile 4 Nkwen","Nkwen","Ntamulung","Ntarinkon","Old Town","Up Station"],"Limbe":["Batoke","Bota","Church Street","Down Beach","Gardens","Mabeta","Middle Farms","Mile 2","Mile 4","New Town"],"Buea":["Bokwai","Bomaka","Bonduma","Buea Town","Check Point","Clerks Quarter","Great Soppo","Mile 16 (Bolifamba)","Mile 17","Molyko","Muea"],"Ebolowa":["Abang","Angalé","Centre-ville","Mekalat","New-Town","Nko'ovos"],"Maroua":["Centre-ville","Djarengol","Domayo","Dougoï","Founangué","Hardéo","Kakataré","Lopéré","Palar","Pitoaré"]};
-const TYPES_TOUS = ["Chambre","Studio","Appartement","Duplex","Triplex","Maison","Villa","Immeuble","Terrain","Bureau","Espace commercial","Entrepôt / magasin","Salle de fête"];
+const TYPES_TOUS = ["Chambre","Studio","Appartement","Appartement meublé","Duplex","Triplex","Maison","Villa","Immeuble","Terrain","Lotissement","Bureau","Espace commercial","Entrepôt / magasin","Salle de fête"];
 const BUDGETS = {
   location: [25000,50000,75000,100000,150000,200000,300000,500000,750000,1000000,2000000],
   vente: [1000000,2500000,5000000,10000000,15000000,25000000,35000000,50000000,75000000,100000000,150000000,250000000,500000000]
