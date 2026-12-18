@@ -465,6 +465,9 @@
   .fcarte .pied-f{margin-top:auto;padding-top:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;border-top:1px solid rgba(255,255,255,.08)}
   .fcarte .pied-f b{font:800 22px var(--titre)}
   .fcarte .btn{min-height:46px;padding:0 18px}
+  .modules{list-style:none;counter-reset:none;display:grid;gap:10px;margin:18px 0 14px;padding:0}
+  .modules li{border:1px solid var(--bord);border-radius:14px;padding:12px 14px;font-weight:600;line-height:1.4}
+  .modules li span{display:block;font:700 12px var(--titre);color:var(--vert);margin-bottom:3px;text-transform:uppercase;letter-spacing:.04em}
 </style>
 <section id="formations">
   <div class="c">
@@ -1202,12 +1205,50 @@ function dessinerResa(){
    Les formations publiées dans FDO Gestion (module Formations) s'affichent ici.
    Tant qu'aucune n'est publiée, la liste des métiers enseignés s'affiche, avec une demande de programme. */
 const METIERS_FORMATION = [
-  ["Agent immobilier et négociation","Prospecter, présenter un bien, négocier et conclure une vente ou une location."],
-  ["Gestion locative","Sélection des locataires, baux, encaissement des loyers, impayés et rapports aux propriétaires."],
-  ["Foncier et sécurisation des terrains","Titre foncier, vérifications, démarches et pièges à éviter avant d'acheter un terrain."],
-  ["Construction et suivi de chantier (BTP)","Étapes d'un chantier, devis, matériaux, suivi des travaux et réception."],
-  ["Investissement immobilier","Choisir, financer et rentabiliser un bien : location, revente, lotissement."],
-  ["Marketing immobilier digital","Photos, annonces, réseaux sociaux et WhatsApp pour vendre et louer plus vite."]
+  ["Agent immobilier et négociation","Prospecter, présenter un bien, négocier et conclure une vente ou une location.", [
+    "Le métier d'agent immobilier au Cameroun : rôle, statut et déontologie",
+    "Prospection : trouver des biens et des clients (terrain, réseau, digital)",
+    "Mandats et relation avec les propriétaires",
+    "Organiser et réussir une visite",
+    "Techniques de négociation et réponse aux objections",
+    "Conclure : documents, commission et suivi du client",
+    "Outils de l'agent : fichier clients, relances et suivi des prospects"]],
+  ["Gestion locative","Sélection des locataires, baux, encaissement des loyers, impayés et rapports aux propriétaires.", [
+    "Cadre juridique de la location : bail d'habitation et bail professionnel",
+    "Mise en location : fixer le loyer, publier l'annonce, choisir le locataire",
+    "Contrat de bail et états des lieux d'entrée et de sortie",
+    "Encaissement des loyers, caution, avances et quittances",
+    "Gestion des impayés : relances, mise en demeure et recours",
+    "Entretien, réparations et relation avec le propriétaire",
+    "Comptes rendus au propriétaire et outils de gestion"]],
+  ["Foncier et sécurisation des terrains","Titre foncier, vérifications, démarches et pièges à éviter avant d'acheter un terrain.", [
+    "Notions de base : titre foncier, terrain immatriculé et droits coutumiers",
+    "Vérifications avant achat : propriété, charges et situation du terrain",
+    "Bornage, plan et visite du terrain",
+    "Démarches : immatriculation, morcellement et mutation chez le notaire",
+    "Litiges fonciers courants et pièges à éviter",
+    "Projet de lotissement : étapes et autorisations"]],
+  ["Construction et suivi de chantier (BTP)","Étapes d'un chantier, devis, matériaux, suivi des travaux et réception.", [
+    "Les étapes d'un projet de construction, de l'idée à la réception",
+    "Plans, permis de bâtir et autorisations",
+    "Devis estimatif et maîtrise du budget",
+    "Matériaux : choix, quantités et achats",
+    "Organisation et suivi du chantier : planning, équipes et qualité",
+    "Réception des travaux et garanties"]],
+  ["Investissement immobilier","Choisir, financer et rentabiliser un bien : location, revente, lotissement.", [
+    "Les bases : rendement, revenus locatifs et risques",
+    "Stratégies : location, meublé, revente, lotissement, construction",
+    "Analyser un bien et étudier le marché local",
+    "Financement : épargne, crédit, tontine et partenariats",
+    "Frais et impôts à prévoir",
+    "Investir depuis la diaspora en toute sécurité"]],
+  ["Marketing immobilier digital","Photos, annonces, réseaux sociaux et WhatsApp pour vendre et louer plus vite.", [
+    "Photos et vidéos de biens avec un smartphone",
+    "Rédiger une annonce qui donne envie de visiter",
+    "Facebook, TikTok et Instagram : créer et animer une page",
+    "WhatsApp Business : catalogue, statuts et réponses rapides",
+    "Publicité payante ciblée",
+    "Transformer un contact en client : suivi et relances"]]
 ];
 let FORMATIONS = [];
 const FORMAT_TXT = {presentiel:"En présentiel", en_ligne:"En ligne", mixte:"Présentiel + en ligne"};
@@ -1221,9 +1262,22 @@ function afficherFormations(){
       <div class="infos"><span>${esc(FORMAT_TXT[t.format]||"")}</span>${t.duration?`<span>${esc(t.duration)}</span>`:""}${t.next_session?`<span>Prochaine session : ${esc(String(t.next_session).split("-").reverse().join("/"))}</span>`:""}${t.places?`<span>${esc(t.places)} places</span>`:""}</div>
       <div class="pied-f"><b>${t.price?fcfa(t.price):"Gratuit"}${t.price?`<small style="display:block;font-size:13px;font-weight:600;color:#aab4b8">${usd(t.price)}</small>`:""}</b><button type="button" class="btn btn-vert" data-f="${k}">S'inscrire</button></div></article>`).join("");
   } else {
-    g.innerHTML = METIERS_FORMATION.map(([m,d]) => `<article class="fcarte"><div class="dom">Métier</div><h3>${esc(m)}</h3><p>${esc(d)}</p>
-      <div class="pied-f"><span style="color:#aab4b8;font-size:14px">Programme et dates sur demande</span><a class="btn btn-clair" target="_blank" rel="noopener" href="${waLien(`Bonjour FDO Immobilier, je souhaite recevoir le programme et les prochaines dates de la formation « ${m} ».`)}">Demander le programme</a></div></article>`).join("");
+    g.innerHTML = METIERS_FORMATION.map(([m,d,mods],i) => `<article class="fcarte"><div class="dom">Métier</div><h3>${esc(m)}</h3><p>${esc(d)}</p>
+      <div class="infos"><span>${mods.length} modules</span></div>
+      <div class="pied-f"><span style="color:#aab4b8;font-size:14px">Dates sur demande</span><button type="button" class="btn btn-clair" data-prog="${i}">Voir le programme</button></div></article>`).join("");
   }
+}
+/* Programme d'un métier : liste des modules dans une fenêtre, puis demande de dates sur WhatsApp. */
+function ouvrirProgramme(i){
+  const [m,d,mods] = METIERS_FORMATION[i] || []; if(!m) return;
+  Object.assign(R, {b:null, f:null});
+  const msg = `Bonjour FDO Immobilier, je suis intéressé(e) par la formation « ${m} » (${mods.length} modules). Pouvez-vous m'envoyer les prochaines dates, la durée et le tarif ?`;
+  document.getElementById("r-corps").innerHTML = `<div class="sur" style="color:var(--vert)">FDO Académie · Programme</div>
+    <h3 id="r-titre" style="margin-top:6px">${esc(m)}</h3><p class="mu" style="margin-top:6px">${esc(d)}</p>
+    <ol class="modules">${mods.map((x,k)=>`<li><span>Module ${k+1}</span>${esc(x)}</li>`).join("")}</ol>
+    <p class="mu" style="font-size:13.5px">Programme indicatif, adapté à chaque session. Formation pratique, avec des cas réels du terrain au Cameroun.</p>
+    <div class="actions"><a class="btn btn-wa" target="_blank" rel="noopener" href="${waLien(msg)}">Recevoir les dates et le tarif sur WhatsApp</a></div>`;
+  document.getElementById("resa").classList.add("ouverte"); document.body.style.overflow="hidden";
 }
 function ouvrirInscription(k){
   const t = FORMATIONS[k]; if(!t) return;
@@ -1341,7 +1395,7 @@ function afficherOffres(){
 
   chargerBiens().then(() => { remplirTypes(); afficherBiens(); afficherOffres(); });
   afficherFormations(); chargerFormations().then(afficherFormations);
-  document.getElementById("grille-formations").addEventListener("click", e => { const b = e.target.closest("[data-f]"); if(b) ouvrirInscription(+b.dataset.f); });
+  document.getElementById("grille-formations").addEventListener("click", e => { const b = e.target.closest("[data-f]"); if(b) ouvrirInscription(+b.dataset.f); const p = e.target.closest("[data-prog]"); if(p) ouvrirProgramme(+p.dataset.prog); });
 }
 </script>
 </body>
